@@ -10,7 +10,7 @@ import {
   rgbToHex,
   rgbToHsl,
 } from '../src/lib/color';
-import { formatBytes, sanitizeFilename } from '../src/lib/format';
+import { formatBytes, formatLargeCount, sanitizeFilename } from '../src/lib/format';
 import { CATEGORIES, TOOLS, getTool, searchTools } from '../src/data/tools';
 import { WORDLIST, WORDLIST_SIZE } from '../src/data/wordlist';
 
@@ -72,6 +72,15 @@ describe('format helpers', () => {
     expect(formatBytes(1024 * 1024 * 150)).toBe('150 MB');
   });
 
+  it('formats very large guess counts in readable scientific form', () => {
+    expect(formatLargeCount(0)).toBe('0');
+    expect(formatLargeCount(950)).toBe('950');
+    expect(formatLargeCount(2_500_000)).toBe('2.5 million');
+    expect(formatLargeCount(1.2e12)).toBe('1.2 trillion');
+    expect(formatLargeCount(3.2e17)).toBe('3.2 × 10^17');
+    expect(formatLargeCount(4.897e23)).toBe('4.9 × 10^23');
+  });
+
   it('sanitises filenames', () => {
     expect(sanitizeFilename('Alice\'s Adventures in Wonderland.mobi')).toBe("Alice's Adventures in Wonderland");
     expect(sanitizeFilename('a/b:c*d?.epub')).toBe('a b c d');
@@ -80,9 +89,9 @@ describe('format helpers', () => {
 });
 
 describe('tool registry', () => {
-  it('has eleven unique tools across the expected categories', () => {
-    expect(TOOLS).toHaveLength(11);
-    expect(new Set(TOOLS.map((tool) => tool.slug)).size).toBe(11);
+  it('has sixteen unique tools across the expected categories', () => {
+    expect(TOOLS).toHaveLength(16);
+    expect(new Set(TOOLS.map((tool) => tool.slug)).size).toBe(16);
     expect(new Set(TOOLS.map((tool) => tool.category))).toEqual(
       new Set(['Files', 'Design', 'Text', 'Developer', 'Security', 'Cloud']),
     );
@@ -91,14 +100,26 @@ describe('tool registry', () => {
     }
   });
 
-  it('keeps the ebook converter as the on-device flagship', () => {
+  it('keeps the ebook converter as the on-device Ebook to PDF flagship', () => {
     const flagship = TOOLS.find((tool) => tool.flagship);
     expect(flagship?.slug).toBe('ebook-to-pdf');
+    expect(flagship?.name).toBe('Ebook to PDF');
     expect(flagship?.badge).toMatch(/On-device/);
     expect(flagship?.cloud).toBeFalsy();
     const keywordBlob = flagship?.keywords.join(' ') ?? '';
     expect(keywordBlob).toContain('mobi');
     expect(keywordBlob).toContain('epub');
+  });
+
+  it('includes the requested new tools', () => {
+    const bySlug = new Map(TOOLS.map((tool) => [tool.slug, tool]));
+    expect(bySlug.get('password-generator')?.category).toBe('Security');
+    expect(bySlug.get('file-base64')?.category).toBe('Developer');
+    expect(bySlug.get('image-to-ascii')?.category).toBe('Design');
+    expect(bySlug.get('text-to-ascii')?.category).toBe('Text');
+    expect(bySlug.get('text-to-ascii')?.keywords).toContain('amharic');
+    expect(bySlug.get('code-to-image')?.category).toBe('Developer');
+    expect(bySlug.get('code-to-image')?.keywords).toContain('carbon');
   });
 
   it('marks Share Snippet as the only cloud tool', () => {
@@ -109,10 +130,21 @@ describe('tool registry', () => {
 
   it('searches names, tags, and keywords', () => {
     expect(searchTools('epub').map((tool) => tool.slug)).toContain('ebook-to-pdf');
+    expect(searchTools('ebook').map((tool) => tool.slug)).toContain('ebook-to-pdf');
+    expect(searchTools('amharic').map((tool) => tool.slug)).toEqual(['text-to-ascii']);
+    expect(searchTools('password').map((tool) => tool.slug)).toEqual(
+      expect.arrayContaining(['password-generator', 'passphrase-forge']),
+    );
     expect(searchTools('passphrase').map((tool) => tool.slug)).toEqual(['passphrase-forge']);
-    expect(searchTools('', 'Design').map((tool) => tool.slug)).toEqual(['image-converter', 'qr-studio', 'color-lab']);
+    expect(searchTools('', 'Design').map((tool) => tool.slug)).toEqual([
+      'image-converter',
+      'qr-studio',
+      'color-lab',
+      'image-to-ascii',
+    ]);
+    expect(searchTools('', 'Security').map((tool) => tool.slug)).toEqual(['password-generator', 'passphrase-forge']);
     expect(searchTools('zzzz-nothing')).toEqual([]);
-    expect(getTool('ebook-to-pdf')?.name).toBe('MOBI & EPUB to PDF');
+    expect(getTool('ebook-to-pdf')?.name).toBe('Ebook to PDF');
     expect(getTool('missing')).toBeUndefined();
   });
 });

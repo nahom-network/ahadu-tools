@@ -71,7 +71,7 @@ async function hasNoOverflow(target = page) {
 await step('home page loads with hero, shelf, and live cloud status', async () => {
   await goto('/');
   assert.match(await page.title(), /Ahadu Tools/);
-  assert.equal(await page.locator('.tool-tile').count(), 11);
+  assert.equal(await page.locator('.tool-tile').count(), 16);
   assert.match(await page.locator('h1').innerText(), /Everyday tools/);
   await page.locator('.footer-status', { hasText: 'Cloud API online' }).waitFor({ timeout: 12000 });
   await hasNoOverflow();
@@ -84,13 +84,13 @@ await step('shelf search and category filters work', async () => {
   assert.equal(await page.locator('.tool-tile h3').innerText(), 'QR Studio');
   await page.getByRole('button', { name: 'Clear search' }).click();
   await page.getByRole('button', { name: /^Design/ }).click();
-  assert.equal(await page.locator('.tool-tile').count(), 3);
+  assert.equal(await page.locator('.tool-tile').count(), 4);
   await page.getByRole('button', { name: /^All/ }).click();
-  assert.equal(await page.locator('.tool-tile').count(), 11);
+  assert.equal(await page.locator('.tool-tile').count(), 16);
   await page.locator('#shelf-search-input').fill('zzzz');
   await page.locator('.shelf-empty').waitFor();
   await page.getByRole('button', { name: 'Clear filters' }).click();
-  assert.equal(await page.locator('.tool-tile').count(), 11);
+  assert.equal(await page.locator('.tool-tile').count(), 16);
 });
 
 await step('command palette opens with Ctrl+K and navigates', async () => {
@@ -256,9 +256,173 @@ await step('Merge PDFs combines two generated PDFs into one five-page file', asy
   assert.equal(doc.getPageCount(), 5);
 });
 
+await step('Password Generator creates strong passwords and honours the controls', async () => {
+  await goto('/tools/password-generator');
+  const password = () => page.locator('.password-text').innerText();
+  const first = await password();
+  assert.equal(first.length, 20);
+  assert.match(first, /^[A-Za-z0-9!@#$%^&*()\-_=+\[\]{};:,.?/]+$/);
+  await page.getByRole('button', { name: 'Generate new' }).click();
+  const second = await password();
+  assert.notEqual(first, second);
+  assert.equal(second.length, 20);
+
+  await page.getByRole('button', { name: '32', exact: true }).click();
+  assert.equal((await password()).length, 32);
+
+  for (const type of ['Uppercase', 'Lowercase', 'Numbers', 'Symbols']) {
+    await page.getByRole('checkbox', { name: new RegExp(type) }).uncheck();
+  }
+  await page.locator('.password-empty').waitFor();
+  assert.ok(await page.getByRole('button', { name: 'Generate new' }).isDisabled());
+
+  await page.getByRole('checkbox', { name: /Uppercase/ }).check();
+  await page.getByRole('checkbox', { name: /Numbers/ }).check();
+  const limited = await password();
+  assert.equal(limited.length, 32);
+  assert.match(limited, /^[A-Z0-9]+$/);
+  assert.match(limited, /[A-Z]/);
+  assert.match(limited, /[0-9]/);
+});
+
+await step('File & Base64 encodes a PNG and decodes it back byte-for-byte', async () => {
+  await goto('/tools/file-base64');
+  const original = fs.readFileSync(fixture('sample.png'));
+  await page.locator('.tool-workbench input[type=file]').first().setInputFiles(fixture('sample.png'));
+  const output = page.locator('.base64-output');
+  await page.waitForFunction(() => (document.querySelector('.base64-output')?.value?.length ?? 0) > 1000);
+  const raw = await output.inputValue();
+  assert.equal(raw, original.toString('base64'));
+
+  await page.getByRole('checkbox', { name: /Include/ }).check();
+  assert.equal(await output.inputValue(), `data:image/png;base64,${raw}`);
+
+  await page.getByRole('tab', { name: 'Base64 → File' }).click();
+  await page.locator('#file-b64-input').fill(`data:image/png;base64,${raw}`);
+  await page.locator('#file-b64-name').fill('roundtrip.png');
+  await page.getByRole('button', { name: 'Decode to file' }).click();
+  await page.locator('.base64-result-card').waitFor();
+  const info = await page.locator('.base64-result-card').innerText();
+  assert.match(info, /roundtrip\.png/);
+  assert.match(info, /image\/png/);
+  assert.match(info, /5\.3 KB/);
+  const decoded = await download(page.getByRole('button', { name: 'Download file' }), 'roundtrip.png');
+  assert.ok(decoded.buffer.equals(original), 'decoded file bytes should match the original PNG');
+});
+
+await step('Image to ASCII renders a photo with classic and Braille styles', async () => {
+  await goto('/tools/image-to-ascii');
+  await page.locator('.tool-workbench input[type=file]').first().setInputFiles(fixture('sample.png'));
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.ascii-output');
+    return Boolean(el && (el.textContent ?? '').split('\n').length > 8);
+  });
+  const classic = await page.locator('.ascii-output').evaluate((el) => el.textContent ?? '');
+  assert.match(classic, /[#@%*+=-]/);
+  assert.ok(classic.split('\n').length >= 16, 'classic ASCII should have a readable number of rows');
+
+  await page.locator('#img-ascii-style').selectOption('braille');
+  await page.waitForFunction(() => /[\u2800-\u28FF]/.test(document.querySelector('.ascii-output')?.textContent ?? ''));
+  const braille = await page.locator('.ascii-output').evaluate((el) => el.textContent ?? '');
+  assert.match(braille, /[\u2800-\u28FF]/);
+  const txt = await download(page.getByRole('button', { name: 'Download .txt' }), 'image-ascii.txt');
+  assert.equal(txt.buffer.toString('utf8'), braille);
+});
+
+await step('Text to ASCII renders Latin and Amharic art, including classic ASCII mode', async () => {
+  await goto('/tools/text-to-ascii');
+  const artText = () => page.locator('.ascii-output').evaluate((el) => el.textContent ?? '');
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.ascii-output');
+    return Boolean(el && el.getAttribute('aria-busy') === 'false' && (el.textContent ?? '').length > 80);
+  });
+  const defaultArt = await artText();
+  assert.match(defaultArt, /█/);
+  assert.ok(defaultArt.split('\n').length > 5);
+
+  const fontsReady = await page.evaluate(async () => {
+    await document.fonts.load('800 100px "Noto Sans Ethiopic Variable"', 'ሰላም ዓለም');
+    return document.fonts.check('800 100px "Noto Sans Ethiopic Variable"', 'ሰላም ዓለም');
+  });
+  assert.ok(fontsReady, 'Noto Sans Ethiopic should be loaded for Amharic');
+
+  await page.getByRole('button', { name: 'ሰላም ዓለም', exact: true }).click();
+  await page.waitForFunction(
+    (previous) => {
+      const el = document.querySelector('.ascii-output');
+      return Boolean(
+        el &&
+          el.getAttribute('aria-busy') === 'false' &&
+          (el.textContent ?? '') !== previous &&
+          (el.textContent ?? '').length > 80,
+      );
+    },
+    defaultArt,
+  );
+  const amharicBlocks = await artText();
+  assert.match(amharicBlocks, /█/);
+  assert.notEqual(amharicBlocks, defaultArt);
+
+  await page.getByRole('button', { name: 'Classic ASCII', exact: true }).click();
+  await page.waitForFunction(
+    (previous) => {
+      const el = document.querySelector('.ascii-output');
+      const text = el?.textContent ?? '';
+      return Boolean(
+        el &&
+          el.getAttribute('aria-busy') === 'false' &&
+          text !== previous &&
+          text.length > 50 &&
+          /^[# \n]+$/.test(text),
+      );
+    },
+    amharicBlocks,
+  );
+  const classicArt = await artText();
+  assert.match(classicArt, /#/);
+  assert.match(classicArt, /^[# \n]+$/);
+  const txt = await download(page.getByRole('button', { name: 'Download .txt' }), 'ahadu-text-art.txt');
+  assert.equal(txt.buffer.toString('utf8'), classicArt);
+
+  await page.getByRole('button', { name: 'Braille', exact: true }).click();
+  await page.waitForFunction(() => /[\u2800-\u28FF]/.test(document.querySelector('.ascii-output')?.textContent ?? ''));
+  assert.match(await artText(), /[\u2800-\u28FF]/);
+});
+
+await step('Code to Image highlights code and exports a crisp 2× PNG', async () => {
+  await goto('/tools/code-to-image');
+  await page.locator('.code-shot').waitFor();
+  assert.ok((await page.locator('.code-shot-ln').count()) >= 6, 'line numbers should render');
+  assert.match(await page.locator('.code-shot-pre').innerText(), /pickTool/);
+  await page.locator('#code-theme').selectOption('paper');
+  await page.waitForFunction(() => (document.querySelector('.code-shot')?.getAttribute('style') ?? '').includes('--cs-bg'));
+  const png = await download(page.getByRole('button', { name: 'Download PNG' }), 'code-shot-e2e.png');
+  assert.deepEqual([...png.buffer.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  assert.equal(png.buffer.readUInt32BE(16), 1760, 'exported PNG should be 880px × 2 device pixels wide');
+  assert.ok(png.buffer.readUInt32BE(20) > 500, 'exported PNG should include the full code canvas height');
+  assert.ok(png.buffer.length > 20_000);
+});
+
 // ---------------------------------------------------------------------------
-// Cloud-backed tool: live Worker + KV round trip
+// Cloud-backed tools: live Worker + KV
 // ---------------------------------------------------------------------------
+
+await step('suggestion box sends an idea to the Worker and resets for another', async () => {
+  await goto('/');
+  const ideaField = page.locator('#suggestion-idea');
+  await ideaField.fill('hi');
+  assert.ok(await page.getByRole('button', { name: 'Send suggestion' }).isDisabled(), 'short ideas should be blocked');
+  const idea = `E2E idea ${Date.now()}: a tiny browser tool that turns a shopping list into a checklist.`;
+  await ideaField.fill(idea);
+  await page.locator('#suggestion-name').fill('E2E');
+  await page.getByRole('button', { name: 'Send suggestion' }).click();
+  await page.locator('.suggestion-success').waitFor({ timeout: 15000 });
+  assert.match(await page.locator('.suggestion-success').innerText(), /Idea received/);
+  await page.getByRole('button', { name: 'Suggest another tool' }).click();
+  await page.locator('#suggestion-idea').waitFor();
+  assert.equal(await page.locator('#suggestion-idea').inputValue(), '');
+  assert.match(await page.locator('.suggestion-form-head').innerText(), /ideas? in the box so far/);
+});
 
 let createdSnippetUrl = '';
 await step('Share Snippet creates a live Worker/KV link and the snippet page reads it back', async () => {
@@ -383,8 +547,8 @@ await step('unknown route renders the custom 404 page', async () => {
   assert.match(await page.locator('.notfound').innerText(), /isn’t on the bench/);
   await page.getByRole('link', { name: /Back to Ahadu/ }).click();
   await page.waitForURL(`${BASE}/`);
-  await page.locator('.tool-tile').nth(10).waitFor();
-  assert.equal(await page.locator('.tool-tile').count(), 11);
+  await page.locator('.tool-tile').nth(15).waitFor();
+  assert.equal(await page.locator('.tool-tile').count(), 16);
 });
 
 await step('all tool routes have no horizontal overflow', async () => {
@@ -392,8 +556,13 @@ await step('all tool routes have no horizontal overflow', async () => {
     'ebook-to-pdf',
     'merge-pdf',
     'image-converter',
+    'password-generator',
+    'file-base64',
     'qr-studio',
     'color-lab',
+    'image-to-ascii',
+    'text-to-ascii',
+    'code-to-image',
     'markdown-studio',
     'text-tidy',
     'share-snippet',
@@ -414,7 +583,7 @@ await step('mobile layout: home, menu, converter and QR do not overflow', async 
   const mobileErrors = [];
   mobilePage.on('pageerror', (error) => mobileErrors.push(error.message));
   await mobilePage.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-  assert.equal(await mobilePage.locator('.tool-tile').count(), 11);
+  assert.equal(await mobilePage.locator('.tool-tile').count(), 16);
   await hasNoOverflow(mobilePage);
   await mobilePage.locator('.mobile-menu-btn').click();
   await mobilePage.locator('#mobile-nav').waitFor();
