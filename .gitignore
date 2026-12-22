@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-ssr
+.DS_Store
+*.local
+.env.local
+.env.*.local
+wasm/mobi_core/target
+backend/.wrangler
+.wrangler
+coverage
+test-results
+playwright-report
+*.tsbuildinfo
