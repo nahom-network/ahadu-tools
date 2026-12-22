@@ -77,6 +77,15 @@ const glyphs: Record<string, ReactNode> = {
       <path d="M24 24.5c2.5 0 4.5 2 4.5 4.5" strokeWidth="2.2" />
     </>
   ),
+  'color-wheel': (
+    <>
+      <circle cx="24" cy="24" r="17" />
+      <path d="M24 7a17 17 0 0 1 14.7 8.5L24 24Z" fill="var(--glyph-accent, var(--lime))" />
+      <path d="M38.7 32.5A17 17 0 0 1 24 41V24Z" fill="var(--orange)" opacity="0.92" />
+      <circle cx="24" cy="24" r="5" fill="var(--glyph-accent, var(--lime))" />
+      <circle cx="24" cy="24" r="17" />
+    </>
+  ),
   'password-generator': (
     <>
       <rect x="4.5" y="11" width="33" height="18" rx="6" fill="var(--glyph-accent, var(--paper))" />
@@ -193,6 +202,207 @@ const glyphs: Record<string, ReactNode> = {
       <circle cx="17" cy="18" r="3.4" fill="currentColor" stroke="none" />
       <path d="m24 25 17 17M34 35l5-5M28 29l4-4" />
       <path d="m37 9 1.5 4.2L43 15l-4.5 1.8L37 21l-1.5-4.2L31 15l4.5-1.8z" fill="var(--glyph-accent, currentColor)" strokeWidth="2" />
+    </>
+  ),
+  'jwt-decoder': (
+    <>
+      <rect x="5" y="11" width="38" height="26" rx="7" />
+      <circle cx="16" cy="24" r="5" fill="var(--glyph-accent, var(--lime))" />
+      <path d="M25 19h11M25 24h8M25 29h11" />
+      <path d="M16 21v6M13 24h6" strokeWidth="1.8" />
+    </>
+  ),
+  'regex-tester': (
+    <>
+      <path d="M11 19c-4 0-6 2.5-6 5s2 5 6 5h4M10 12l5 24M24 12l-2 12M28 17l11-5M32 14l5 10M38 15l-8 12" />
+      <circle cx="35" cy="33" r="7" fill="var(--glyph-accent, var(--lime))" />
+    </>
+  ),
+  'yaml-json': (
+    <>
+      <path d="M13 9 6 19l7 10M23 9l7 10-7 10M29 12l-4 14" />
+      <rect x="27" y="24" width="16" height="16" rx="4" fill="var(--glyph-accent, var(--paper))" />
+      <path d="M32 30h6M32 35h4" strokeWidth="2" />
+    </>
+  ),
+  'sql-formatter': (
+    <>
+      <rect x="5" y="6" width="38" height="36" rx="8" />
+      <path d="M11 15h26M11 22h17M11 29h22M11 36h12" />
+      <rect x="30" y="28" width="12" height="12" rx="3.5" fill="var(--glyph-accent, var(--lime))" />
+    </>
+  ),
+  'cron-expression-generator': (
+    <>
+      <circle cx="24" cy="25" r="16" fill="var(--glyph-accent, var(--paper))" />
+      <path d="M24 15v10l6 4" />
+      <path d="M24 5v5M10 9l4 4M38 9l-4 4" />
+      <circle cx="24" cy="25" r="2.2" fill="currentColor" stroke="none" />
+    </>
+  ),
+  'diff-checker': (
+    <>
+      <rect x="5" y="7" width="17" height="34" rx="4" />
+      <rect x="26" y="7" width="17" height="34" rx="4" fill="var(--glyph-accent, var(--blush))" />
+      <path d="M10 16h7M10 23h7M10 30h5M31 16h7M31 23h4M31 30h7" strokeWidth="2.1" />
+    </>
+  ),
+  'html-entity-encoder': (
+    <>
+      <path d="M16 14 6 24l10 10M32 14l10 10-10 10" />
+      <path d="M27 10 21 38" />
+      <circle cx="35" cy="35" r="7" fill="var(--glyph-accent, var(--lime))" />
+      <path d="M32 35h6M35 32v6" strokeWidth="2" />
+    </>
+  ),
+  'unix-timestamp-converter': (
+    <>
+      <circle cx="20" cy="24" r="13" fill="var(--glyph-accent, var(--paper))" />
+      <path d="M20 15v9l5 4M6 9l4 4M34 9l-4 4" />
+      <rect x="31" y="28" width="12" height="13" rx="3.5" fill="var(--glyph-accent, var(--butter))" />
+      <path d="M34 35h6" strokeWidth="2" />
+    </>
+  ),
+  'hash-generator': (
+    <>
+      <path d="M18 8 12 40M34 8l-6 32M8 19h34M6 30h34" />
+      <circle cx="36" cy="35" r="7" fill="var(--glyph-accent, var(--lime))" />
+    </>
+  ),
+  'color-converter': (
+    <>
+      <rect x="7" y="8" width="15" height="15" rx="4" fill="var(--glyph-accent, var(--orange))" />
+      <rect x="26" y="8" width="15" height="15" rx="4" />
+      <rect x="7" y="27" width="15" height="15" rx="4" />
+      <rect x="26" y="27" width="15" height="15" rx="4" fill="currentColor" stroke="none" />
+    </>
+  ),
+  'json-to-typescript': (
+    <>
+      <path d="M14 8c-4 0-4 4-4 8s-1 6-4 8c3 2 4 4 4 8s0 8 4 8M34 8c4 0 4 4 4 8s1 6 4 8c-3 2-4 4-4 8s0 8-4 8" />
+      <path d="M18 23h3l4 10 4-10h3" />
+      <rect x="19" y="14" width="10" height="5" rx="2" fill="var(--glyph-accent, var(--ice))" />
+    </>
+  ),
+  'qr-code-reader': (
+    <>
+      <path d="M6 18v-8a4 4 0 0 1 4-4h8M30 6h8a4 4 0 0 1 4 4v8M42 30v8a4 4 0 0 1-4 4h-8M18 42h-8a4 4 0 0 1-4-4v-8" />
+      <rect x="16" y="16" width="6" height="6" rx="1" fill="currentColor" stroke="none" />
+      <rect x="26" y="16" width="6" height="6" rx="1" fill="currentColor" stroke="none" />
+      <rect x="16" y="26" width="6" height="6" rx="1" fill="var(--glyph-accent, var(--lime))" />
+      <rect x="26" y="26" width="6" height="6" rx="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  'wifi-qr-generator': (
+    <>
+      <path d="M7 19a25 25 0 0 1 34 0M13 26a16 16 0 0 1 22 0M19 33a7 7 0 0 1 10 0" />
+      <circle cx="24" cy="39" r="2.6" fill="var(--glyph-accent, var(--lime))" stroke="none" />
+      <rect x="4" y="4" width="10" height="10" rx="2.5" fill="var(--glyph-accent, var(--paper))" />
+    </>
+  ),
+  'age-calculator': (
+    <>
+      <rect x="9" y="12" width="30" height="29" rx="5" fill="var(--glyph-accent, var(--paper))" />
+      <path d="M9 21h30M17 8v8M31 8v8" />
+      <path d="M19 31h10M24 26v10" strokeWidth="2.2" />
+    </>
+  ),
+  'percentage-calculator': (
+    <>
+      <circle cx="15" cy="15" r="5" />
+      <circle cx="33" cy="33" r="5" fill="var(--glyph-accent, var(--lime))" />
+      <path d="M36 10 12 38" />
+    </>
+  ),
+  'loan-calculator': (
+    <>
+      <rect x="6" y="11" width="36" height="26" rx="5" fill="var(--glyph-accent, var(--paper))" />
+      <circle cx="24" cy="24" r="7" />
+      <path d="M24 20v8M21 22h4.5a2 2 0 0 1 0 4H21" strokeWidth="2" />
+    </>
+  ),
+  'date-calculator': (
+    <>
+      <rect x="6" y="9" width="36" height="32" rx="6" />
+      <path d="M6 19h36M16 6v6M32 6v6" />
+      <path d="M14 27h6M21 27h6M28 27h6M14 34h6M21 34h6" strokeWidth="2" />
+      <rect x="28" y="31" width="9" height="6" rx="2" fill="var(--glyph-accent, var(--lime))" />
+    </>
+  ),
+  'currency-converter': (
+    <>
+      <circle cx="18" cy="22" r="13" fill="var(--glyph-accent, var(--paper))" />
+      <circle cx="31" cy="28" r="12" />
+      <path d="M15 17v10M15 18h5M15 23h4M29 23v10M29 24h5M29 28h4" strokeWidth="2" />
+    </>
+  ),
+  'unit-converter': (
+    <>
+      <rect x="5" y="15" width="38" height="20" rx="5" fill="var(--glyph-accent, var(--paper))" />
+      <path d="M12 15v7M18 15v11M24 15v7M30 15v11M36 15v7" strokeWidth="2" />
+    </>
+  ),
+  'invoice-generator': (
+    <>
+      <path d="M11 6h26v36l-4-3-4 3-4-3-4 3-4-3-6 3z" />
+      <path d="M17 15h14M17 22h14M17 29h8" />
+      <circle cx="36" cy="35" r="7" fill="var(--glyph-accent, var(--lime))" />
+    </>
+  ),
+  'ethiopian-tax-calculator': (
+    <>
+      <rect x="6" y="8" width="36" height="32" rx="7" fill="var(--glyph-accent, var(--paper))" />
+      <path d="M13 17h22M13 25h9M13 33h6" />
+      <path d="M29 21v15M25 24h5.5a3 3 0 0 1 0 6H25" strokeWidth="2.1" />
+      <circle cx="38" cy="38" r="6" fill="var(--glyph-accent, var(--lime))" />
+    </>
+  ),
+  'pdf-compressor': (
+    <>
+      <path d="M10 6h18l10 10v26H10z" />
+      <path d="M28 6v10h10" />
+      <path d="M24 21v12M19 28l5 5 5-5" />
+      <rect x="31" y="31" width="12" height="11" rx="3" fill="var(--glyph-accent, var(--lime))" />
+    </>
+  ),
+  'pdf-to-word': (
+    <>
+      <rect x="5" y="7" width="17" height="34" rx="4" />
+      <rect x="26" y="7" width="17" height="34" rx="4" fill="var(--glyph-accent, var(--ice))" />
+      <path d="M10 16h7M10 23h7M10 30h5M31 16l3 12 3-12M33 28v6" strokeWidth="2.1" />
+    </>
+  ),
+  'word-to-pdf': (
+    <>
+      <rect x="5" y="7" width="17" height="34" rx="4" fill="var(--glyph-accent, var(--ice))" />
+      <rect x="26" y="7" width="17" height="34" rx="4" />
+      <path d="M10 16h7M10 23h7M31 16h7M31 23h7M31 30h5" strokeWidth="2.1" />
+    </>
+  ),
+  'pdf-password-protector': (
+    <>
+      <path d="M10 6h18l10 10v26H10z" />
+      <path d="M28 6v10h10" />
+      <rect x="16" y="22" width="16" height="13" rx="3" fill="var(--glyph-accent, var(--lime))" />
+      <path d="M20 22v-4a4 4 0 0 1 8 0v4M24 27v4" strokeWidth="2.2" />
+    </>
+  ),
+  'pdf-page-organizer': (
+    <>
+      <rect x="6" y="8" width="15" height="19" rx="3" />
+      <rect x="27" y="8" width="15" height="19" rx="3" fill="var(--glyph-accent, var(--paper))" />
+      <rect x="6" y="31" width="15" height="11" rx="3" fill="var(--glyph-accent, var(--lime))" />
+      <rect x="27" y="31" width="15" height="11" rx="3" />
+      <path d="M11 14h5M11 18h4M32 14h5M32 18h4" strokeWidth="2" />
+    </>
+  ),
+  'pdf-form-filler': (
+    <>
+      <path d="M10 6h18l10 10v26H10z" />
+      <path d="M28 6v10h10" />
+      <rect x="15" y="22" width="18" height="5" rx="2" fill="var(--glyph-accent, var(--paper))" />
+      <rect x="15" y="30" width="12" height="5" rx="2" fill="var(--glyph-accent, var(--paper))" />
+      <path d="M31 32l6-6 3 3-6 6-4 1z" fill="var(--glyph-accent, var(--lime))" strokeWidth="2" />
     </>
   ),
 };

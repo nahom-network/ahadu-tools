@@ -59,7 +59,7 @@ export function rgbToHsl({ r, g, b }: RGB): HSL {
   return { h, s: s * 100, l: l * 100 };
 }
 
-export function hslToHex({ h, s, l }: HSL): string {
+export function hslToRgb({ h, s, l }: HSL): RGB {
   const hue = ((h % 360) + 360) % 360;
   const sat = Math.min(100, Math.max(0, s)) / 100;
   const light = Math.min(100, Math.max(0, l)) / 100;
@@ -75,7 +75,11 @@ export function hslToHex({ h, s, l }: HSL): string {
   else if (hue < 240) [rp, gp, bp] = [0, x, c];
   else if (hue < 300) [rp, gp, bp] = [x, 0, c];
   else [rp, gp, bp] = [c, 0, x];
-  return rgbToHex({ r: (rp + m) * 255, g: (gp + m) * 255, b: (bp + m) * 255 });
+  return { r: (rp + m) * 255, g: (gp + m) * 255, b: (bp + m) * 255 };
+}
+
+export function hslToHex(hsl: HSL): string {
+  return rgbToHex(hslToRgb(hsl));
 }
 
 export function relativeLuminance(hex: string): number {
@@ -97,4 +101,88 @@ export function contrastRatio(a: string, b: string): number {
 
 export function readableTextColor(hex: string): string {
   return relativeLuminance(hex) > 0.42 ? '#13261F' : '#FFFEF8';
+}
+
+export type HarmonyMode = 'complementary' | 'analogous' | 'triadic' | 'split' | 'tetradic' | 'monochromatic';
+
+export interface HarmonyColor {
+  key: string;
+  role: string;
+  hex: string;
+  hsl: HSL;
+  delta: number;
+}
+
+export interface HarmonyModeInfo {
+  value: HarmonyMode;
+  label: string;
+  hint: string;
+}
+
+export const HARMONY_MODES: HarmonyModeInfo[] = [
+  { value: 'complementary', label: 'Complementary', hint: 'Two colours directly opposite on the wheel — maximum contrast.' },
+  { value: 'analogous', label: 'Analogous', hint: 'Neighbours on the wheel — calm, cohesive palettes.' },
+  { value: 'triadic', label: 'Triadic', hint: 'Three colours evenly spaced 120° apart — vivid and balanced.' },
+  { value: 'split', label: 'Split-complementary', hint: 'The opposite hue split into its two neighbours — contrast with less tension.' },
+  { value: 'tetradic', label: 'Tetradic', hint: 'Four colours around the wheel — rich palettes for accents.' },
+  { value: 'monochromatic', label: 'Monochromatic', hint: 'One hue in a range of tint and shade values.' },
+];
+
+function wrapHue(hue: number): number {
+  return ((hue % 360) + 360) % 360;
+}
+
+function ensureHsl(hsl: HSL): HSL {
+  return {
+    h: wrapHue(hsl.h),
+    s: Math.min(100, Math.max(0, hsl.s)),
+    l: Math.min(100, Math.max(0, hsl.l)),
+  };
+}
+
+export function harmonyColors(baseHex: string, mode: HarmonyMode): HarmonyColor[] {
+  const normalized = normalizeHex(baseHex) ?? '#000000';
+  const base = rgbToHsl(hexToRgb(normalized));
+  const make = (key: string, role: string, hsl: HSL, delta = 0): HarmonyColor => {
+    const safe = ensureHsl(hsl);
+    return { key, role, hex: hslToHex(safe), hsl: safe, delta };
+  };
+  const baseColor = make('base', 'Base', base, 0);
+
+  switch (mode) {
+    case 'complementary':
+      return [baseColor, make('complement', 'Complement +180°', { ...base, h: base.h + 180 }, 180)];
+    case 'analogous':
+      return [
+        make('analogous-left', 'Analogous −30°', { ...base, h: base.h - 30 }, -30),
+        baseColor,
+        make('analogous-right', 'Analogous +30°', { ...base, h: base.h + 30 }, 30),
+      ];
+    case 'triadic':
+      return [
+        baseColor,
+        make('triad-1', 'Triad +120°', { ...base, h: base.h + 120 }, 120),
+        make('triad-2', 'Triad +240°', { ...base, h: base.h + 240 }, 240),
+      ];
+    case 'split':
+      return [
+        baseColor,
+        make('split-1', 'Split +150°', { ...base, h: base.h + 150 }, 150),
+        make('split-2', 'Split +210°', { ...base, h: base.h + 210 }, 210),
+      ];
+    case 'tetradic':
+      return [
+        baseColor,
+        make('square-1', 'Square +90°', { ...base, h: base.h + 90 }, 90),
+        make('square-2', 'Complement +180°', { ...base, h: base.h + 180 }, 180),
+        make('square-3', 'Square +270°', { ...base, h: base.h + 270 }, 270),
+      ];
+    case 'monochromatic':
+      return [
+        make('mono-tint', 'Tint +22%', { h: base.h, s: base.s * 0.85, l: Math.min(95, base.l + 22) }, 0),
+        baseColor,
+        make('mono-soft', 'Shade −14%', { h: base.h, s: base.s * 0.95, l: Math.max(8, base.l - 14) }, 0),
+        make('mono-deep', 'Shade −28%', { h: base.h, s: base.s * 0.9, l: Math.max(6, base.l - 28) }, 0),
+      ];
+  }
 }

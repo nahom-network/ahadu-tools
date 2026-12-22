@@ -30,23 +30,7 @@ const TICKER = [
   'No cookies. No fuss.',
 ];
 
-const LOCAL_TOOL_SLUGS = [
-  'ebook-to-pdf',
-  'merge-pdf',
-  'image-converter',
-  'password-generator',
-  'file-base64',
-  'qr-studio',
-  'color-lab',
-  'image-to-ascii',
-  'text-to-ascii',
-  'code-to-image',
-  'markdown-studio',
-  'text-tidy',
-  'base64-url',
-  'file-checksum',
-  'passphrase-forge',
-];
+const LOCAL_TOOL_SLUGS = TOOLS.filter((tool) => !tool.cloud).map((tool) => tool.slug);
 
 function Star({ className = '' }: { className?: string }) {
   return (
