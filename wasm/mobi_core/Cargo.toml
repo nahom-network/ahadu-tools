@@ -1,0 +1,16 @@
+[package]
+name = "mobi_core"
+version = "0.1.0"
+edition = "2021"
+description = "A tiny dependency-free WebAssembly core that unpacks DRM-free MOBI books for Ahadu Tools."
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
