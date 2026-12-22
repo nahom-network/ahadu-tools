@@ -11,6 +11,7 @@ import './styles/home.css';
 import './styles/tool.css';
 import './styles/converter.css';
 import './styles/tools.css';
+import './styles/workbench.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(
