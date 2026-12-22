@@ -41,6 +41,7 @@ export function SiteHeader() {
         <nav className="site-nav" aria-label="Primary">
           <Link to="/#tools">Tools</Link>
           <Link to="/#why">Why Ahadu</Link>
+          <Link to="/#suggest">Suggest a tool</Link>
           <Link to="/tools/share-snippet">Share a snippet</Link>
         </nav>
 
@@ -71,6 +72,9 @@ export function SiteHeader() {
             </Link>
             <Link to="/#why" onClick={() => setMenuOpen(false)}>
               Why Ahadu
+            </Link>
+            <Link to="/#suggest" onClick={() => setMenuOpen(false)}>
+              Suggest a tool
             </Link>
             <Link to="/tools/share-snippet" onClick={() => setMenuOpen(false)}>
               Share a snippet

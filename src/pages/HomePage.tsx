@@ -6,6 +6,7 @@ import {
   Check,
   Cloud,
   Laptop,
+  Lightbulb,
   LockKeyhole,
   Search,
   ShieldCheck,
@@ -13,16 +14,19 @@ import {
   X,
 } from 'lucide-react';
 import { MobiConverter } from '../components/MobiConverter';
+import { SuggestionBox } from '../components/SuggestionBox';
 import { ToolGlyph } from '../components/ToolGlyph';
 import { CATEGORIES, TOOLS, searchTools } from '../data/tools';
 import type { ToolCategory } from '../data/tools';
 
+const TOOL_COUNT = TOOLS.length;
+
 const TICKER = [
-  'MOBI & EPUB → PDF, right in your browser',
+  'Ebook to PDF, right in your browser',
   'WebAssembly inside',
-  '11 tools, zero sign-ups',
+  `${TOOL_COUNT} tools, zero sign-ups`,
   'On-device by default',
-  'A Cloudflare Worker for the one cloud tool',
+  'A Cloudflare Worker for snippets + the idea box',
   'No cookies. No fuss.',
 ];
 
@@ -30,8 +34,13 @@ const LOCAL_TOOL_SLUGS = [
   'ebook-to-pdf',
   'merge-pdf',
   'image-converter',
+  'password-generator',
+  'file-base64',
   'qr-studio',
   'color-lab',
+  'image-to-ascii',
+  'text-to-ascii',
+  'code-to-image',
   'markdown-studio',
   'text-tidy',
   'base64-url',
@@ -56,7 +65,7 @@ function FlagshipArt() {
       <span className="flagship-blob" />
       <span className="flagship-dots" />
       <div className="flagship-book">
-        <span className="flagship-book-label">MOBI</span>
+        <span className="flagship-book-label">EBOOK</span>
         <span className="flagship-book-line" />
         <span className="flagship-book-line flagship-book-line--short" />
         <span className="flagship-book-star">
@@ -95,7 +104,7 @@ export function HomePage() {
           <div className="hero-copy">
             <div className="hero-kicker">
               <span className="tag tag--dark">
-                <Sparkles size={13} aria-hidden="true" /> 11 tools. Zero sign-ups.
+                <Sparkles size={13} aria-hidden="true" /> {TOOL_COUNT} tools. Zero sign-ups.
               </span>
               <span className="hero-kicker-note">Free, fast, and mostly on-device.</span>
             </div>
@@ -107,8 +116,8 @@ export function HomePage() {
             </h1>
 
             <p className="hero-lede">
-              Convert a Kindle or EPUB book to PDF, tidy a photo, merge files, or share a snippet. Ahadu runs in your
-              browser, so most jobs never leave your device.
+              Convert an eBook to PDF, turn code into a shareable image, make ASCII art, or generate a strong password.
+              Ahadu runs in your browser, so most jobs never leave your device.
             </p>
 
             <div className="hero-actions">
@@ -189,7 +198,7 @@ export function HomePage() {
                 <Star className="tag-star" /> The shelf
               </span>
               <h2 id="shelf-title">Pick a tool. Get on with it.</h2>
-              <p>Eleven small, sharp utilities for files, words, pixels, and code. No sign-up gate in sight.</p>
+              <p>{TOOL_COUNT} small, sharp utilities for files, words, pixels, and code. No sign-up gate in sight.</p>
             </div>
 
             <div className="shelf-search">
@@ -312,12 +321,15 @@ export function HomePage() {
               wall, no upload queue, no “we’ll email you a link” theatre.
             </p>
             <p>
-              For ten of the eleven tools, the file or text is processed right here in your browser using WebAssembly,
-              Canvas, Web Crypto, and plain JavaScript. Close the page and every trace is gone.
+              For {LOCAL_TOOL_SLUGS.length} of the {TOOL_COUNT} tools, the file or text is processed right here in your
+              browser using WebAssembly, Canvas, Web Crypto, and plain JavaScript. Close the page and every trace is gone.
             </p>
             <div className="why-highlight">
               <Sparkles size={17} aria-hidden="true" />
-              <span>Share Snippet is the deliberate exception — and it’s clearly labelled as cloud-backed.</span>
+              <span>
+                Share Snippet and the suggestion box below are the deliberate cloud-backed exceptions — both are clearly
+                labelled.
+              </span>
             </div>
           </div>
 
@@ -329,7 +341,7 @@ export function HomePage() {
                 </span>
                 <div>
                   <h3>On your device</h3>
-                  <p>10 tools. No upload, no round-trip.</p>
+                  <p>{LOCAL_TOOL_SLUGS.length} tools. No upload, no round-trip.</p>
                 </div>
               </header>
               <div className="ledger-chips">
@@ -356,7 +368,7 @@ export function HomePage() {
                 </span>
                 <div>
                   <h3>Cloud-backed, on purpose</h3>
-                  <p>1 tool. Built on Cloudflare Workers.</p>
+                  <p>1 shelf tool + the idea box. Built on Cloudflare Workers.</p>
                 </div>
               </header>
 
@@ -375,12 +387,42 @@ export function HomePage() {
                   <li>Payload checked and rate-limited at the edge</li>
                   <li>Stored in Workers KV with automatic expiry</li>
                   <li>Read back by a tiny GET endpoint on /s/:id</li>
+                  <li>The suggestion box posts ideas to the same Worker, kept 180 days</li>
                 </ul>
                 <Link to="/tools/share-snippet" className="btn btn--dark btn--sm">
                   Open Share Snippet <ArrowUpRight size={15} aria-hidden="true" />
                 </Link>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="suggest" id="suggest" aria-labelledby="suggest-title">
+        <div className="container suggest-grid">
+          <div className="suggest-copy">
+            <span className="tag tag--lime">
+              <Lightbulb size={13} aria-hidden="true" /> Suggestion box
+            </span>
+            <h2 id="suggest-title">Missing a tool? Put it in the box.</h2>
+            <p>
+              The shelf keeps growing. If there’s a small job you keep bouncing between tabs — or sketchy download sites
+              — to finish, tell us what it is. The next Ahadu tool might start with your idea.
+            </p>
+            <ul className="suggest-points">
+              <li>
+                <Check size={13} aria-hidden="true" /> No account, email, or sign-up needed
+              </li>
+              <li>
+                <Check size={13} aria-hidden="true" /> Goes straight to the builders through a Cloudflare Worker
+              </li>
+              <li>
+                <Check size={13} aria-hidden="true" /> Kept in Workers KV for 180 days, then expires automatically
+              </li>
+            </ul>
+          </div>
+          <div className="suggest-card panel">
+            <SuggestionBox />
           </div>
         </div>
       </section>

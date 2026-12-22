@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { Logo } from './Logo';
+import { TOOLS } from '../data/tools';
 
 type ApiState = 'checking' | 'online' | 'offline';
 
@@ -84,13 +85,16 @@ export function SiteFooter() {
               <h2 className="footer-col-title">Explore</h2>
               <ul>
                 <li>
-                  <Link to="/#tools">All 11 tools</Link>
+                  <Link to="/#tools">All {TOOLS.length} tools</Link>
                 </li>
                 <li>
                   <Link to="/#why">Why Ahadu</Link>
                 </li>
                 <li>
                   <Link to="/#tools">Search the shelf</Link>
+                </li>
+                <li>
+                  <Link to="/#suggest">Suggest a tool</Link>
                 </li>
                 <li>
                   <a href="https://www.gutenberg.org/" target="_blank" rel="noreferrer">
@@ -103,7 +107,8 @@ export function SiteFooter() {
               <h2 className="footer-col-title">How it’s built</h2>
               <p>
                 React on Cloudflare Pages. A hand-written Rust core compiled to WebAssembly handles MOBI parsing; EPUB
-                is unzipped locally with JSZip. One small Cloudflare Worker plus Workers KV powers Share Snippet.
+                is unzipped locally with JSZip. One small Cloudflare Worker plus Workers KV powers Share Snippet and the
+                tool suggestion box.
               </p>
             </div>
           </div>

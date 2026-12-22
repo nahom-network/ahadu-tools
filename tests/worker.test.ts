@@ -206,5 +206,85 @@ describe('Ahadu Tools API worker', () => {
       ctx,
     );
     expect(response.status).toBe(405);
+    const suggestions = await worker.fetch(
+      new Request('https://api.example.workers.dev/api/suggestions', { method: 'GET' }),
+      env,
+      ctx,
+    );
+    expect(suggestions.status).toBe(405);
+  });
+
+  it('stores a tool suggestion and counts it in stats', async () => {
+    const env = makeEnv();
+    const response = await worker.fetch(
+      new Request('https://api.example.workers.dev/api/suggestions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: 'https://ahadutools.pages.dev', 'CF-Connecting-IP': '203.0.113.9' },
+        body: JSON.stringify({ idea: '  A CSV   to JSON converter that handles huge files  ', name: '  Selam  ' }),
+      }),
+      env,
+      ctx,
+    );
+    expect(response.status).toBe(201);
+    const body = (await response.json()) as { ok: boolean; id: string; createdAt: string };
+    expect(body.ok).toBe(true);
+    expect(body.id).toMatch(/^[a-z0-9]{8}$/);
+    expect(new Date(body.createdAt).getTime()).toBeLessThanOrEqual(Date.now());
+
+    await flushWaits();
+    const stats = await worker.fetch(new Request('https://api.example.workers.dev/api/stats'), env, ctx);
+    const statsBody = (await stats.json()) as {
+      suggestionsCreated: number;
+      suggestionsInBox: number;
+      snippetsCreated: number;
+    };
+    expect(statsBody.suggestionsCreated).toBe(1);
+    expect(statsBody.suggestionsInBox).toBe(1);
+    expect(statsBody.snippetsCreated).toBe(0);
+  });
+
+  it('validates suggestions and rate-limits them separately from snippets', async () => {
+    const strict = makeEnv({ SUGGESTION_RATE_LIMIT_PER_HOUR: '20' });
+    const sendStrict = (body: unknown) =>
+      worker.fetch(
+        new Request('https://api.example.workers.dev/api/suggestions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.19' },
+          body: JSON.stringify(body),
+        }),
+        strict,
+        ctx,
+      );
+    expect((await sendStrict({ idea: 'hi' })).status).toBe(400);
+    expect((await sendStrict({ idea: 42 })).status).toBe(400);
+    expect((await sendStrict({ idea: 'x'.repeat(601) })).status).toBe(413);
+    expect((await sendStrict({})).status).toBe(400);
+
+    const env = makeEnv({ SUGGESTION_RATE_LIMIT_PER_HOUR: '1', RATE_LIMIT_PER_HOUR: '40' });
+    const send = (body: unknown, ip = '203.0.113.20') =>
+      worker.fetch(
+        new Request('https://api.example.workers.dev/api/suggestions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip },
+          body: JSON.stringify(body),
+        }),
+        env,
+        ctx,
+      );
+
+    const accepted = await send({ idea: 'A tool that turns spreadsheets into charts' });
+    expect(accepted.status).toBe(201);
+    await flushWaits();
+    const limited = await send({ idea: 'Another great idea for the shelf' });
+    expect(limited.status).toBe(429);
+    expect(Number(limited.headers.get('Retry-After'))).toBeGreaterThan(0);
+
+    // A different IP is unaffected.
+    const otherIp = await send({ idea: 'Markdown table formatter tool' }, '203.0.113.21');
+    expect(otherIp.status).toBe(201);
+
+    // Snippet writes still work for the first IP: buckets are independent.
+    const snippet = await postSnippet(env, { content: 'still allowed' }, 'https://ahadutools.pages.dev');
+    expect(snippet.status).toBe(201);
   });
 });

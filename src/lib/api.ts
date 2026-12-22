@@ -31,6 +31,19 @@ export interface ApiStats {
   ok: true;
   snippetsCreated: number;
   activeSnippets: number;
+  suggestionsCreated?: number;
+  suggestionsInBox?: number;
+}
+
+export interface SuggestionInput {
+  idea: string;
+  name?: string;
+}
+
+export interface CreateSuggestionResult {
+  ok: true;
+  id: string;
+  createdAt: string;
 }
 
 export interface ApiHealth {
@@ -88,6 +101,15 @@ export async function getSnippet(id: string): Promise<Snippet> {
   const response = await apiFetch(`/api/snippets/${encodeURIComponent(id)}`);
   const data = await parseJson<{ ok: true; snippet: Snippet }>(response);
   return data.snippet;
+}
+
+export async function createSuggestion(input: SuggestionInput): Promise<CreateSuggestionResult> {
+  const response = await apiFetch('/api/suggestions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+  return parseJson<CreateSuggestionResult>(response);
 }
 
 export async function getApiStats(): Promise<ApiStats> {
