@@ -2,7 +2,7 @@ import { Fragment, useMemo, useState } from 'react';
 import { Dices, KeyRound, ShieldCheck, Sparkles } from 'lucide-react';
 import { CopyButton } from '../components/CopyButton';
 import { WORDLIST, WORDLIST_SIZE } from '../data/wordlist';
-import { cx } from '../lib/format';
+import { cx, formatLargeCount } from '../lib/format';
 
 const SEPARATORS = [
   { value: '-', label: '-' },
@@ -80,6 +80,7 @@ export default function PassphraseForgeTool() {
 
   const strength = strengthOf(generated.entropy);
   const poolSpace = Math.pow(2, generated.entropy);
+  const guessCount = formatLargeCount(poolSpace);
 
   return (
     <div className="tool-pad">
@@ -111,7 +112,7 @@ export default function PassphraseForgeTool() {
           <div>
             <strong>{strength.label}</strong>
             <span>
-              {generated.entropy.toFixed(1)} bits of entropy · 1 in {poolSpace > 1e15 ? `${(poolSpace / 1e15).toFixed(1)} quadrillion` : Math.round(poolSpace).toLocaleString('en-US')} guesses
+              {generated.entropy.toFixed(1)} bits of entropy · 1 in {guessCount} guesses
             </span>
           </div>
         </div>

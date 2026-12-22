@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CornerDownLeft, Search, X } from 'lucide-react';
-import { searchTools } from '../data/tools';
+import { TOOLS, searchTools } from '../data/tools';
 import { ToolGlyph } from './ToolGlyph';
 
 interface CommandPaletteProps {
@@ -67,7 +67,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
             type="text"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search 11 tools — try “pdf”, “image”, or “passphrase”"
+            placeholder={`Search ${TOOLS.length} tools — try “pdf”, “image”, or “password”`}
             aria-label="Search tools"
             aria-controls="palette-results"
             aria-activedescendant={results[active] ? `palette-${results[active].slug}` : undefined}

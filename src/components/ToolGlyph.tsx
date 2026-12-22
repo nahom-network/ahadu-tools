@@ -77,6 +77,76 @@ const glyphs: Record<string, ReactNode> = {
       <path d="M24 24.5c2.5 0 4.5 2 4.5 4.5" strokeWidth="2.2" />
     </>
   ),
+  'password-generator': (
+    <>
+      <rect x="4.5" y="11" width="33" height="18" rx="6" fill="var(--glyph-accent, var(--paper))" />
+      <circle cx="13" cy="20" r="2.3" fill="currentColor" stroke="none" />
+      <circle cx="21" cy="20" r="2.3" fill="currentColor" stroke="none" />
+      <circle cx="29" cy="20" r="2.3" fill="currentColor" stroke="none" />
+      <circle cx="32.5" cy="33" r="6.5" fill="var(--glyph-accent, var(--lime))" />
+      <path d="M36.2 36.8 43 43.6M39.2 39.8l2.8-2.8" strokeWidth="2.3" />
+    </>
+  ),
+  'file-base64': (
+    <>
+      <path d="M8.5 5.5h17l9 9v28h-26z" />
+      <path d="M25.5 5.5v9h9" />
+      <path d="M14.5 22.5h5.5M14.5 28h5.5M14.5 33.5h5.5M26 22.5h5.5M26 28h5.5" strokeWidth="2.2" />
+      <circle cx="35.5" cy="35" r="7" fill="var(--glyph-accent, var(--lime))" />
+      <path d="M32.5 35h6m-3-3v6" strokeWidth="2.1" />
+    </>
+  ),
+  'image-to-ascii': (
+    <>
+      <rect x="5.5" y="6.5" width="37" height="23" rx="4.5" />
+      <circle cx="14.5" cy="14.5" r="2.2" fill="currentColor" stroke="none" />
+      <path d="m8.5 25.5 7.5-6.5 5 4.2 4.2-3.2 6.3 5.5" />
+      <rect x="22.5" y="31" width="20" height="13" rx="4" fill="var(--glyph-accent, var(--lime))" />
+      <path d="M29 33.5v8m6-8v8m-8.5-5h11m-11 3h11" strokeWidth="1.8" />
+    </>
+  ),
+  'text-to-ascii': (
+    <>
+      {[
+        [2, 0],
+        [1, 1],
+        [3, 1],
+        [0, 2],
+        [4, 2],
+        [0, 3],
+        [1, 3],
+        [2, 3],
+        [3, 3],
+        [4, 3],
+        [0, 4],
+        [4, 4],
+        [0, 5],
+        [4, 5],
+      ].map(([col, row]) => (
+        <rect
+          key={`${col}-${row}`}
+          x={8.5 + col * 6.4}
+          y={7 + row * 6.4}
+          width="5.2"
+          height="5.2"
+          rx="1.2"
+          fill={row === 3 ? 'var(--glyph-accent, var(--lime))' : 'none'}
+          strokeWidth="1.8"
+        />
+      ))}
+    </>
+  ),
+  'code-to-image': (
+    <>
+      <rect x="4.5" y="8" width="39" height="28" rx="6.5" />
+      <path d="M4.5 16h39" />
+      <circle cx="10" cy="12" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="14.5" cy="12" r="1.4" fill="currentColor" stroke="none" />
+      <path d="m17 22-4 5 4 5M29.5 22l4 5-4 5M25 21l-3 12" strokeWidth="2.2" />
+      <rect x="34.5" y="31.5" width="11" height="11" rx="3.5" fill="var(--glyph-accent, var(--lime))" />
+      <circle cx="40" cy="37" r="2" fill="currentColor" stroke="none" />
+    </>
+  ),
   'markdown-studio': (
     <>
       <rect x="5" y="9" width="38" height="30" rx="7" />

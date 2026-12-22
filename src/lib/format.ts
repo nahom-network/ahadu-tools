@@ -11,6 +11,19 @@ export function formatBytes(bytes: number, decimals = 1): string {
   return `${value.toFixed(digits)} ${units[exponent]}`;
 }
 
+export function formatLargeCount(value: number): string {
+  if (!Number.isFinite(value) || value <= 0) return '0';
+  if (value >= 1e15) {
+    const exponent = Math.floor(Math.log10(value));
+    const mantissa = value / 10 ** exponent;
+    return `${mantissa.toFixed(1)} × 10^${exponent}`;
+  }
+  if (value >= 1e12) return `${(value / 1e12).toFixed(1)} trillion`;
+  if (value >= 1e9) return `${(value / 1e9).toFixed(1)} billion`;
+  if (value >= 1e6) return `${(value / 1e6).toFixed(1)} million`;
+  return Math.round(value).toLocaleString('en-US');
+}
+
 export function formatNumber(value: number): string {
   return new Intl.NumberFormat('en-US').format(value);
 }

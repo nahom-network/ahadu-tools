@@ -33,9 +33,9 @@
   --red: #c7371b;
 
   /* Type */
-  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Arial Black', sans-serif;
-  --font-body: 'Public Sans Variable', 'Public Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Noto Sans Ethiopic Variable', 'Arial Black', sans-serif;
+  --font-body: 'Public Sans Variable', 'Public Sans', 'Noto Sans Ethiopic Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Noto Sans Ethiopic Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   /* Shape */
   --radius-sm: 10px;

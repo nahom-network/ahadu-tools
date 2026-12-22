@@ -124,6 +124,61 @@
   --glyph-accent: #ff5b2f;
 }
 
+.tile-berry {
+  --tile-bg: #ffd6e7;
+  --tile-fg: #13261f;
+  --tile-muted: #5d3446;
+  --tile-icon-bg: #d6336c;
+  --tile-icon-fg: #fffef8;
+  --tile-go-bg: #d6336c;
+  --tile-go-fg: #fffef8;
+  --glyph-accent: #ffe28a;
+}
+
+.tile-sky {
+  --tile-bg: #d4f0f8;
+  --tile-fg: #13261f;
+  --tile-muted: #2f4f5b;
+  --tile-icon-bg: #0b7c99;
+  --tile-icon-fg: #fffef8;
+  --tile-go-bg: #0b7c99;
+  --tile-go-fg: #fffef8;
+  --glyph-accent: #ffe28a;
+}
+
+.tile-moss {
+  --tile-bg: #e2edcc;
+  --tile-fg: #13261f;
+  --tile-muted: #3e5030;
+  --tile-icon-bg: #4b6b1f;
+  --tile-icon-fg: #fffef8;
+  --tile-go-bg: #4b6b1f;
+  --tile-go-fg: #fffef8;
+  --glyph-accent: #ffe28a;
+}
+
+.tile-plum {
+  --tile-bg: #f0ddf6;
+  --tile-fg: #13261f;
+  --tile-muted: #54355e;
+  --tile-icon-bg: #8a3aa0;
+  --tile-icon-fg: #fffef8;
+  --tile-go-bg: #8a3aa0;
+  --tile-go-fg: #fffef8;
+  --glyph-accent: #ffe28a;
+}
+
+.tile-steel {
+  --tile-bg: #dde4ee;
+  --tile-fg: #13261f;
+  --tile-muted: #3e4f63;
+  --tile-icon-bg: #1d3049;
+  --tile-icon-fg: #dcebff;
+  --tile-go-bg: #1d3049;
+  --tile-go-fg: #dcebff;
+  --glyph-accent: #ff5b2f;
+}
+
 /* -------------------------------- Hero --------------------------- */
 
 .hero {
@@ -1253,19 +1308,222 @@
   background: var(--orange);
 }
 
+/* ----------------------------- Suggestion box --------------------- */
+
+.suggest {
+  padding: 78px 0 12px;
+}
+
+.suggest-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  gap: clamp(28px, 5vw, 68px);
+  align-items: start;
+}
+
+.suggest-copy .tag {
+  margin-bottom: 16px;
+}
+
+.suggest-copy h2 {
+  margin-bottom: 16px;
+  font-size: clamp(2.1rem, 3.8vw, 3.25rem);
+  letter-spacing: -0.048em;
+}
+
+.suggest-copy p {
+  max-width: 46ch;
+  margin-bottom: 16px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.suggest-points {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 18px;
+  list-style: none;
+}
+
+.suggest-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 550;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.suggest-points svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  margin-top: 1px;
+  padding: 2.5px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.suggest-card {
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.suggestion-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.suggestion-form-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 2px;
+}
+
+.suggestion-form-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border: 1.5px solid var(--ink);
+  border-radius: 13px;
+  background: var(--butter);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.suggestion-form-head div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.suggestion-form-head strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 740;
+  letter-spacing: -0.02em;
+}
+
+.suggestion-form-head span:not(.suggestion-form-icon) {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.suggestion-textarea {
+  min-height: 132px;
+  resize: vertical;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.suggestion-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.suggestion-submit {
+  min-height: 45px;
+  margin-bottom: 1px;
+}
+
+.suggestion-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.suggestion-privacy svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.suggestion-success {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px;
+  border: 1.5px solid var(--ink);
+  border-radius: 18px;
+  background: var(--lime);
+  box-shadow: 4px 4px 0 var(--ink);
+  animation: success-pop 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.suggestion-success-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.suggestion-success h3 {
+  font-size: clamp(1.55rem, 2.8vw, 2.1rem);
+  letter-spacing: -0.035em;
+}
+
+.suggestion-success p {
+  max-width: 54ch;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #2d4538;
+}
+
 /* ----------------------------- Responsive ------------------------ */
 
-@media (min-width: 1081px) {
-  /* With all 11 tools visible the last two tiles widen to finish the 4×4 shelf. */
-  .tools-grid:has(> .tool-tile:nth-child(11)) > .tool-tile:nth-last-child(2),
-  .tools-grid:has(> .tool-tile:nth-child(11)) > .tool-tile:last-child {
+@media (max-width: 1000px) {
+  .suggest-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .suggest-copy p {
+    max-width: 60ch;
+  }
+
+  .suggest-copy + .suggest-card {
+    max-width: 640px;
+  }
+}
+
+@media (min-width: 1121px) {
+  /* With all 16 tools visible the final tile widens to finish the 4×5 shelf. */
+  .tools-grid:has(> .tool-tile:nth-child(16)) > .tool-tile:last-child {
     grid-column: span 2;
   }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1120px) {
   .tools-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tools-grid:has(> .tool-tile:nth-child(16)) > .tool-tile:last-child {
+    grid-column: span 2;
+  }
+
+  .tool-tile--flagship {
+    grid-column: span 2;
+    grid-row: auto;
+    min-height: 560px;
   }
 
   .why-grid {
@@ -1303,15 +1561,6 @@
 }
 
 @media (max-width: 880px) {
-  .tools-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .tool-tile--flagship {
-    grid-row: auto;
-    min-height: 560px;
-  }
-
   .shelf-head {
     flex-direction: column;
     align-items: stretch;
@@ -1334,6 +1583,23 @@
 }
 
 @media (max-width: 600px) {
+  .suggest {
+    padding-top: 56px;
+  }
+
+  .suggest-card {
+    padding: 15px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .suggestion-row {
+    grid-template-columns: 1fr;
+  }
+
+  .suggestion-submit {
+    width: 100%;
+  }
+
   .hero {
     padding: 26px 0 54px;
   }
@@ -1399,6 +1665,10 @@
   .tools-grid {
     grid-template-columns: 1fr;
     gap: 14px;
+  }
+
+  .tools-grid:has(> .tool-tile:nth-child(16)) > .tool-tile:last-child {
+    grid-column: auto;
   }
 
   .tool-tile {
