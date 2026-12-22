@@ -15,11 +15,27 @@ const footerTools = [
 
 export function SiteFooter() {
   const [apiState, setApiState] = useState<ApiState>('checking');
+  const [connectivityTick, setConnectivityTick] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => setConnectivityTick((value) => value + 1);
+    window.addEventListener('online', refresh);
+    window.addEventListener('offline', refresh);
+    return () => {
+      window.removeEventListener('online', refresh);
+      window.removeEventListener('offline', refresh);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setApiState('offline');
+      return;
+    }
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 6000);
+    setApiState('checking');
     fetch(
       `${((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').replace(/\/+$/, '')}/api/health`,
       { signal: controller.signal },
@@ -37,7 +53,7 @@ export function SiteFooter() {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [connectivityTick]);
 
   const statusLabel =
     apiState === 'checking' ? 'Checking cloud API…' : apiState === 'online' ? 'Cloud API online' : 'Cloud API offline';
@@ -122,6 +138,7 @@ export function SiteFooter() {
           <span>© {new Date().getFullYear()} Ahadu Tools. Free to use, no account needed.</span>
           <span className="footer-bottom-right">
             <span>No cookies. No tracking. No fuss.</span>
+            <span>Works offline · installable app</span>
             <a href="#top" className="footer-top-link">
               Back to top ↑
             </a>

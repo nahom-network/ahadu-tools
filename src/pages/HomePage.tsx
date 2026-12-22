@@ -8,6 +8,7 @@ import {
   Laptop,
   Lightbulb,
   LockKeyhole,
+  Pin,
   Search,
   ShieldCheck,
   Sparkles,
@@ -16,8 +17,10 @@ import {
 import { MobiConverter } from '../components/MobiConverter';
 import { SuggestionBox } from '../components/SuggestionBox';
 import { ToolGlyph } from '../components/ToolGlyph';
+import { useToast } from '../context/ToastContext';
 import { CATEGORIES, TOOLS, searchTools } from '../data/tools';
-import type { ToolCategory } from '../data/tools';
+import type { ToolCategory, ToolMeta } from '../data/tools';
+import { useFavorites } from '../hooks/useFavorites';
 
 const TOOL_COUNT = TOOLS.length;
 
@@ -70,12 +73,81 @@ function FlagshipArt() {
 }
 
 export function HomePage() {
+  const { notify } = useToast();
+  const { favorites, isFavorite, toggleFavorite } = useFavorites();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'All' | ToolCategory>('All');
 
   const results = useMemo(() => searchTools(query, category), [query, category]);
-  const flagship = results.find((tool) => tool.flagship);
-  const rest = results.filter((tool) => !tool.flagship);
+  const pinnedSet = useMemo(() => new Set(favorites), [favorites]);
+  const pinnedResults = useMemo(
+    () =>
+      favorites.flatMap((slug) => {
+        const tool = results.find((item) => item.slug === slug);
+        return tool ? [tool] : [];
+      }),
+    [favorites, results],
+  );
+  const unpinnedResults = useMemo(
+    () => results.filter((tool) => !pinnedSet.has(tool.slug)),
+    [results, pinnedSet],
+  );
+  const flagship = unpinnedResults.find((tool) => tool.flagship);
+  const rest = unpinnedResults.filter((tool) => !tool.flagship);
+
+  async function handlePin(slug: string, name: string) {
+    const pinned = await toggleFavorite(slug);
+    notify(pinned ? `${name} pinned to the top of the shelf` : `${name} unpinned`);
+  }
+
+  function renderToolTile(tool: ToolMeta) {
+    const pinned = isFavorite(tool.slug);
+    return (
+      <Link
+        key={tool.slug}
+        to={`/tools/${tool.slug}`}
+        className={`tool-tile tile-${tool.color}${pinned ? ' tool-tile--pinned' : ''}`}
+        data-pinned={pinned ? 'true' : undefined}
+      >
+        <div className="tool-tile-top">
+          <span className="tool-tile-icon">
+            <ToolGlyph slug={tool.slug} size={30} />
+          </span>
+          <span className="tool-tile-top-actions">
+            <span className="tool-tile-cat">{tool.category}</span>
+            <button
+              type="button"
+              className={`tool-tile-pin${pinned ? ' is-pinned' : ''}`}
+              aria-label={pinned ? `Unpin ${tool.name}` : `Pin ${tool.name}`}
+              aria-pressed={pinned}
+              title={pinned ? 'Unpin tool' : 'Pin tool'}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                void handlePin(tool.slug, tool.name);
+              }}
+            >
+              <Pin size={15} fill={pinned ? 'currentColor' : 'none'} aria-hidden="true" />
+            </button>
+          </span>
+        </div>
+        <div className="tool-tile-copy">
+          <h3>{tool.name}</h3>
+          <p>{tool.tagline}</p>
+        </div>
+        <div className="tool-tile-foot">
+          <span className="tool-tile-badge">
+            {tool.cloud && <Cloud size={12} aria-hidden="true" />}
+            {tool.badge}
+          </span>
+          <span className="tool-tile-go" aria-hidden="true">
+            <ArrowUpRight size={18} />
+          </span>
+        </div>
+      </Link>
+    );
+  }
+
   function clearFilters() {
     setQuery('');
     setCategory('All');
@@ -239,56 +311,84 @@ export function HomePage() {
               </button>
             </div>
           ) : (
-            <div className="tools-grid">
-              {flagship && (
-                <Link to={`/tools/${flagship.slug}`} className="tool-tile tool-tile--flagship tile-pine">
-                  <div className="flagship-top">
-                    <div className="flagship-tags">
-                      <span className="tag tag--lime">The flagship</span>
-                      <span className="tag tag--ghost-light">WebAssembly</span>
-                    </div>
-                    <span className="flagship-icon">
-                      <ToolGlyph slug="ebook-to-pdf" size={38} />
+            <>
+              {pinnedResults.length > 0 && (
+                <section className="shelf-pinned" aria-labelledby="shelf-pinned-title">
+                  <div className="shelf-pinned-head">
+                    <h3 id="shelf-pinned-title">
+                      <Pin size={15} fill="currentColor" aria-hidden="true" /> Pinned tools
+                    </h3>
+                    <span className="mono muted">
+                      {pinnedResults.length} pinned · shown first on your shelf
                     </span>
                   </div>
-                  <div className="flagship-copy">
-                    <h3>{flagship.name}</h3>
-                    <p>{flagship.tagline}</p>
+                  <div className="tools-grid tools-grid--pinned">
+                    {pinnedResults.map((tool) => renderToolTile(tool))}
                   </div>
-                  <FlagshipArt />
-                  <div className="flagship-foot">
-                    <span className="flagship-cta">
-                      Open converter <ArrowRight size={17} aria-hidden="true" />
-                    </span>
-                    <span className="flagship-meta">.mobi / .epub · stays on-device</span>
-                  </div>
-                </Link>
+                </section>
               )}
 
-              {rest.map((tool) => (
-                <Link key={tool.slug} to={`/tools/${tool.slug}`} className={`tool-tile tile-${tool.color}`}>
-                  <div className="tool-tile-top">
-                    <span className="tool-tile-icon">
-                      <ToolGlyph slug={tool.slug} size={30} />
-                    </span>
-                    <span className="tool-tile-cat">{tool.category}</span>
-                  </div>
-                  <div className="tool-tile-copy">
-                    <h3>{tool.name}</h3>
-                    <p>{tool.tagline}</p>
-                  </div>
-                  <div className="tool-tile-foot">
-                    <span className="tool-tile-badge">
-                      {tool.cloud && <Cloud size={12} aria-hidden="true" />}
-                      {tool.badge}
-                    </span>
-                    <span className="tool-tile-go" aria-hidden="true">
-                      <ArrowUpRight size={18} />
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
+              {unpinnedResults.length > 0 && (
+                <div className="tools-grid">
+                  {flagship && (
+                    <Link
+                      to={`/tools/${flagship.slug}`}
+                      className={`tool-tile tool-tile--flagship tile-pine${
+                        isFavorite(flagship.slug) ? ' tool-tile--pinned' : ''
+                      }`}
+                      data-pinned={isFavorite(flagship.slug) ? 'true' : undefined}
+                    >
+                      <div className="flagship-top">
+                        <div className="flagship-tags">
+                          <span className="tag tag--lime">The flagship</span>
+                          <span className="tag tag--ghost-light">WebAssembly</span>
+                        </div>
+                        <div className="flagship-top-actions">
+                          <span className="flagship-icon">
+                            <ToolGlyph slug="ebook-to-pdf" size={38} />
+                          </span>
+                          <button
+                            type="button"
+                            className={`tool-tile-pin tool-tile-pin--flagship${
+                              isFavorite(flagship.slug) ? ' is-pinned' : ''
+                            }`}
+                            aria-label={
+                              isFavorite(flagship.slug) ? `Unpin ${flagship.name}` : `Pin ${flagship.name}`
+                            }
+                            aria-pressed={isFavorite(flagship.slug)}
+                            title={isFavorite(flagship.slug) ? 'Unpin tool' : 'Pin tool'}
+                            onClick={(event) => {
+                              event.preventDefault();
+                              event.stopPropagation();
+                              void handlePin(flagship.slug, flagship.name);
+                            }}
+                          >
+                            <Pin
+                              size={15}
+                              fill={isFavorite(flagship.slug) ? 'currentColor' : 'none'}
+                              aria-hidden="true"
+                            />
+                          </button>
+                        </div>
+                      </div>
+                      <div className="flagship-copy">
+                        <h3>{flagship.name}</h3>
+                        <p>{flagship.tagline}</p>
+                      </div>
+                      <FlagshipArt />
+                      <div className="flagship-foot">
+                        <span className="flagship-cta">
+                          Open converter <ArrowRight size={17} aria-hidden="true" />
+                        </span>
+                        <span className="flagship-meta">.mobi / .epub · stays on-device</span>
+                      </div>
+                    </Link>
+                  )}
+
+                  {rest.map((tool) => renderToolTile(tool))}
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>

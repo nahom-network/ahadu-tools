@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { CopyButton } from '../components/CopyButton';
 import { useToast } from '../context/ToastContext';
+import { useDraftState } from '../hooks/useDraftState';
 import { API_BASE, ApiError, createSnippet, getApiStats } from '../lib/api';
 import type { ApiStats } from '../lib/api';
 import { formatDate, formatNumber } from '../lib/format';
@@ -48,14 +49,15 @@ interface ShareResult {
   url: string;
   expiresAt: string;
   expiresIn: number;
+  queued?: boolean;
 }
 
 export default function ShareSnippetTool() {
   const { notify } = useToast();
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
-  const [language, setLanguage] = useState('Plain text');
-  const [expiresIn, setExpiresIn] = useState<7 | 30 | 90>(30);
+  const [title, setTitle] = useDraftState('share-snippet:title', '');
+  const [content, setContent, contentDraft] = useDraftState('share-snippet:content', '');
+  const [language, setLanguage] = useDraftState('share-snippet:language', 'Plain text');
+  const [expiresIn, setExpiresIn] = useDraftState<7 | 30 | 90>('share-snippet:expiresIn', 30);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState<ShareResult | null>(null);
@@ -92,11 +94,12 @@ export default function ShareSnippetTool() {
     try {
       const created = await createSnippet({ title: title.trim(), language, content, expiresIn });
       const url = new URL(created.path, window.location.origin).toString();
-      setResult({ id: created.id, url, expiresAt: created.expiresAt, expiresIn });
+      const wasQueued = Boolean(created.queued);
+      setResult({ id: created.id, url, expiresAt: created.expiresAt, expiresIn, queued: wasQueued });
       setContent('');
       setTitle('');
-      notify('Share link created');
-      void refreshStats();
+      notify(wasQueued ? 'Snippet saved offline — queued to publish' : 'Share link created');
+      if (!wasQueued) void refreshStats();
     } catch (caught) {
       if (caught instanceof ApiError) {
         setError(
@@ -128,7 +131,7 @@ export default function ShareSnippetTool() {
                   {' '}at <code>{new URL(API_BASE).host}</code>
                 </>
               ) : null}
-              , which saves it in Workers KV.
+              , which saves it in Workers KV. Offline, snippets are queued safely in IndexedDB and published automatically.
             </span>
           </div>
         </div>
@@ -151,10 +154,18 @@ export default function ShareSnippetTool() {
         <div className="share-result" ref={resultRef} role="status">
           <div className="share-result-head">
             <span className="tag tag--lime">
-              <CheckCircle2 size={13} aria-hidden="true" /> Link ready
+              <CheckCircle2 size={13} aria-hidden="true" /> {result.queued ? 'Saved offline' : 'Link ready'}
             </span>
-            <h3>Your snippet is live for {result.expiresIn} days.</h3>
-            <p>Anyone with this link can read it until {formatDate(result.expiresAt)}. There’s no edit or delete key — treat it as public.</p>
+            <h3>
+              {result.queued
+                ? `Snippet saved on this device for ${result.expiresIn} days.`
+                : `Your snippet is live for ${result.expiresIn} days.`}
+            </h3>
+            <p>
+              {result.queued
+                ? 'You’re offline, so this snippet lives in IndexedDB on this device for now. It will be published to the cloud automatically when you reconnect, and this local link works immediately.'
+                : `Anyone with this link can read it until ${formatDate(result.expiresAt)}. There’s no edit or delete key — treat it as public.`}
+            </p>
           </div>
           <div className="share-link-box">
             <code>{result.url}</code>
@@ -259,6 +270,9 @@ export default function ShareSnippetTool() {
               <Clock3 size={14} aria-hidden="true" /> Stored for {EXPIRY_OPTIONS.find((option) => option.value === expiresIn)?.label} · max{' '}
               {formatNumber(MAX_CHARS)} characters
             </span>
+            {contentDraft.savedAt && content.trim() ? (
+              <span className="share-draft-note">Draft saved on this device</span>
+            ) : null}
           </div>
           <button type="submit" className="btn btn--primary" disabled={!canSubmit}>
             {submitting ? (

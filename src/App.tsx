@@ -4,6 +4,7 @@ import { SiteHeader } from './components/SiteHeader';
 import { SiteFooter } from './components/SiteFooter';
 import { ToastProvider } from './context/ToastContext';
 import { PaletteProvider } from './context/PaletteContext';
+import { PwaManager } from './components/PwaManager';
 import { HomePage } from './pages/HomePage';
 import { ToolPage } from './pages/ToolPage';
 import { SnippetPage } from './pages/SnippetPage';
@@ -40,6 +41,7 @@ export default function App() {
             <a className="skip-link" href="#main">
               Skip to content
             </a>
+            <PwaManager />
             <SiteHeader />
             <main id="main">
               <Routes>

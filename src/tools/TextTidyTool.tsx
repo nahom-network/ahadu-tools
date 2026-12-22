@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { CaseSensitive, Download, Eraser, RotateCcw, Sparkles, Wand2 } from 'lucide-react';
 import { CopyButton } from '../components/CopyButton';
 import { useToast } from '../context/ToastContext';
+import { useDraftState } from '../hooks/useDraftState';
 import { downloadBlob } from '../lib/format';
 
 const SMALL_WORDS = new Set(['a', 'an', 'the', 'and', 'but', 'or', 'nor', 'for', 'on', 'at', 'to', 'of', 'in', 'by', 'as']);
@@ -67,7 +68,7 @@ function straightenQuotes(input: string): string {
 
 export default function TextTidyTool() {
   const { notify } = useToast();
-  const [text, setText] = useState('');
+  const [text, setText] = useDraftState('text-tidy', '');
   const [undo, setUndo] = useState<string | null>(null);
 
   const stats = useMemo(() => {

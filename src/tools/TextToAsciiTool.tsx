@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Languages, Sparkles } from 'lucide-react';
 import { CopyButton } from '../components/CopyButton';
 import { useToast } from '../context/ToastContext';
+import { useDraftState } from '../hooks/useDraftState';
 import { cx, downloadBlob, formatNumber } from '../lib/format';
 
 type ArtStyle = 'blocks' | 'braille' | 'classic' | 'shade';
@@ -178,9 +179,9 @@ async function renderTextArt(input: string, columns: number, style: ArtStyle): P
 
 export default function TextToAsciiTool() {
   const { notify } = useToast();
-  const [text, setText] = useState('AHADU');
-  const [columns, setColumns] = useState(100);
-  const [style, setStyle] = useState<ArtStyle>('blocks');
+  const [text, setText] = useDraftState('text-to-ascii:text', 'AHADU');
+  const [columns, setColumns] = useDraftState('text-to-ascii:columns', 100);
+  const [style, setStyle] = useDraftState<ArtStyle>('text-to-ascii:style', 'blocks');
   const [art, setArt] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');

@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { AlertCircle, Download, FileText, Upload } from 'lucide-react';
-import { PDFDocument } from 'pdf-lib';
 import { buildDocx, extractPdfText } from '../lib/pdfTools';
 import { downloadBlob, sanitizeFilename } from '../lib/format';
 import { useToast } from '../context/ToastContext';
@@ -16,6 +15,7 @@ export default function PdfToWordTool() {
     text: string;
     pages: number;
     words: number;
+    paragraphs: number;
   } | null>(null);
 
   async function convert(selected: File) {
@@ -24,27 +24,20 @@ export default function PdfToWordTool() {
     setResult(null);
     try {
       const bytes = new Uint8Array(await selected.arrayBuffer());
-      const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+      if (bytes.length === 0) throw new Error('That file is empty.');
       const extracted = await extractPdfText(bytes);
       if (!extracted.text.trim()) {
         throw new Error('No selectable text was found in this PDF. It may be a scanned image, which needs OCR first.');
       }
-      const paragraphs: Array<{ text: string; heading?: number }> = [];
-      extracted.pages.forEach((pageText, index) => {
-        if (extracted.pages.length > 1) paragraphs.push({ text: `Page ${index + 1}`, heading: 1 });
-        for (const line of pageText.split(/\n+/)) {
-          const trimmed = line.trim();
-          if (trimmed) paragraphs.push({ text: trimmed });
-        }
-      });
-      const docx = await buildDocx(paragraphs);
-      const words = extracted.text.trim().split(/\s+/).length;
+      const docx = await buildDocx(extracted.paragraphs);
+      const words = extracted.text.replace(/--- Page \d+ ---/g, '').trim().split(/\s+/).filter(Boolean).length;
       setResult({
         name: `${sanitizeFilename(selected.name, 'document')}.docx`,
         docx,
         text: extracted.text,
-        pages: doc.getPageCount(),
+        pages: extracted.pageCount,
         words,
+        paragraphs: extracted.paragraphs.length,
       });
       notify('Word document ready');
     } catch (caught) {
@@ -72,7 +65,10 @@ export default function PdfToWordTool() {
           <FileText size={32} aria-hidden="true" />
         </span>
         <strong>PDF to Word (.docx)</strong>
-        <span className="field-hint">Text is extracted page by page and packaged into an editable Word document.</span>
+        <span className="field-hint">
+          Text is extracted page by page with Mozilla PDF.js in a local worker, then packaged into an editable Word
+          document with headings, paragraphs and page breaks.
+        </span>
         <button type="button" className="btn btn--primary" disabled={busy} onClick={() => inputRef.current?.click()}>
           <Upload size={15} aria-hidden="true" /> {busy ? 'Extracting text…' : 'Choose a PDF'}
         </button>
@@ -124,7 +120,9 @@ export default function PdfToWordTool() {
         </>
       )}
       <p className="tool-privacy-line">
-        Text extraction and DOCX packaging happen entirely in the tab. Scanned image PDFs need OCR and are flagged instead of producing blank text.
+        Text extraction runs in a local PDF.js worker with bundled offline CMaps, fonts and WASM helpers; DOCX
+        packaging also happens entirely in the tab. Scanned image PDFs need OCR and are flagged instead of producing
+        blank text.
       </p>
     </div>
   );

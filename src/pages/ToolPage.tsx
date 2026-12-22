@@ -1,9 +1,11 @@
 import { Suspense, lazy, useEffect } from 'react';
 import type { ComponentType, LazyExoticComponent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, ChevronRight, Cloud, LoaderCircle, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronRight, Cloud, LoaderCircle, Pin, ShieldCheck } from 'lucide-react';
 import { TOOLS, getTool } from '../data/tools';
 import { ToolGlyph } from '../components/ToolGlyph';
+import { useToast } from '../context/ToastContext';
+import { useFavorites } from '../hooks/useFavorites';
 import { NotFoundPage } from './NotFoundPage';
 
 const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
@@ -64,6 +66,8 @@ function ToolLoading() {
 
 export function ToolPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { notify } = useToast();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const tool = getTool(slug);
   const ToolComponent = slug ? TOOL_COMPONENTS[slug] : undefined;
 
@@ -86,6 +90,7 @@ export function ToolPage() {
   const related = [TOOLS[(index + 1) % TOOLS.length], TOOLS[(index + 3) % TOOLS.length]].filter(
     (item) => item.slug !== tool.slug,
   );
+  const pinned = isFavorite(tool.slug);
 
   return (
     <div className={`tool-page tool-page--${tool.color} tile-${tool.color}`}>
@@ -110,6 +115,21 @@ export function ToolPage() {
                 {tool.cloud ? <Cloud size={12} aria-hidden="true" /> : <ShieldCheck size={12} aria-hidden="true" />}
                 {tool.badge}
               </span>
+              <button
+                type="button"
+                className={`pin-button${pinned ? ' is-pinned' : ''}`}
+                aria-pressed={pinned}
+                aria-label={pinned ? `Unpin ${tool.name}` : `Pin ${tool.name}`}
+                title={pinned ? 'Unpin from the top of the shelf' : 'Pin to the top of the shelf'}
+                onClick={() => {
+                  void toggleFavorite(tool.slug).then((nextPinned) => {
+                    notify(nextPinned ? `${tool.name} pinned to the top of the shelf` : `${tool.name} unpinned`);
+                  });
+                }}
+              >
+                <Pin size={14} fill={pinned ? 'currentColor' : 'none'} aria-hidden="true" />
+                {pinned ? 'Pinned' : 'Pin tool'}
+              </button>
             </div>
             <h1>{tool.name}</h1>
             <p>{tool.description}</p>

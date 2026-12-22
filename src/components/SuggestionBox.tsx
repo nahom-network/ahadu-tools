@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
+import { useDraftState } from '../hooks/useDraftState';
 import { ApiError, createSuggestion, getApiStats } from '../lib/api';
 import { formatNumber } from '../lib/format';
 
@@ -18,11 +19,12 @@ const MIN_IDEA = 5;
 
 export function SuggestionBox() {
   const { notify } = useToast();
-  const [idea, setIdea] = useState('');
-  const [name, setName] = useState('');
+  const [idea, setIdea] = useDraftState('suggestion:idea', '');
+  const [name, setName] = useDraftState('suggestion:name', '');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
+  const [queued, setQueued] = useState(false);
   const [inBox, setInBox] = useState<number | null>(null);
   const ideaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -48,12 +50,14 @@ export function SuggestionBox() {
     setSubmitting(true);
     setError('');
     try {
-      await createSuggestion({ idea: idea.trim(), name: name.trim() || undefined });
+      const result = await createSuggestion({ idea: idea.trim(), name: name.trim() || undefined });
+      const wasQueued = Boolean(result.queued);
+      setQueued(wasQueued);
       setSent(true);
       setIdea('');
       setName('');
-      setInBox((value) => (value == null ? value : value + 1));
-      notify('Suggestion sent — thank you');
+      if (!wasQueued) setInBox((value) => (value == null ? value : value + 1));
+      notify(wasQueued ? 'Suggestion saved offline — queued to send' : 'Suggestion sent — thank you');
     } catch (caught) {
       setError(
         caught instanceof ApiError
@@ -67,6 +71,7 @@ export function SuggestionBox() {
 
   function suggestAnother() {
     setSent(false);
+    setQueued(false);
     setError('');
     window.requestAnimationFrame(() => ideaRef.current?.focus());
   }
@@ -78,12 +83,13 @@ export function SuggestionBox() {
           <CheckCircle2 size={28} aria-hidden="true" />
         </span>
         <span className="tag tag--lime">
-          <Sparkles size={13} aria-hidden="true" /> In the box
+          <Sparkles size={13} aria-hidden="true" /> {queued ? 'Queued offline' : 'In the box'}
         </span>
-        <h3>Idea received — thank you.</h3>
+        <h3>{queued ? 'Saved offline — queued to send.' : 'Idea received — thank you.'}</h3>
         <p>
-          Your suggestion is saved in the Ahadu suggestion box for review. We read every one while choosing what to build
-          next; no account or follow-up is needed.
+          {queued
+            ? 'You’re offline, so your suggestion is stored in this browser’s IndexedDB and will be sent to the Ahadu suggestion box automatically when you’re back online.'
+            : 'Your suggestion is saved in the Ahadu suggestion box for review. We read every one while choosing what to build next; no account or follow-up is needed.'}
         </p>
         <button type="button" className="btn btn--dark btn--sm" onClick={suggestAnother}>
           <Plus size={15} aria-hidden="true" /> Suggest another tool
@@ -170,7 +176,8 @@ export function SuggestionBox() {
 
       <p className="suggestion-privacy">
         <LockKeyhole size={13} aria-hidden="true" />
-        Ideas go to a Cloudflare Worker and live in Workers KV for 180 days. No email, no account, no tracking.
+        Ideas go to a Cloudflare Worker and live in Workers KV for 180 days. No email, no account, no tracking. Offline
+        ideas wait safely on this device in IndexedDB.
       </p>
     </form>
   );

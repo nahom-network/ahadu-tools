@@ -59,7 +59,7 @@ export function SnippetPage() {
           <div className="panel snippet-state" role="status">
             <LoaderCircle size={24} className="spin" aria-hidden="true" />
             <h1>Fetching the snippet…</h1>
-            <p>Asking the Cloudflare Worker for /api/snippets/{id}.</p>
+            <p>Checking this device’s offline cache and /api/snippets/{id}.</p>
           </div>
         )}
 
@@ -88,6 +88,7 @@ export function SnippetPage() {
                 <span className="tag tag--lime">
                   <Code2 size={13} aria-hidden="true" /> {state.snippet.language}
                 </span>
+                {state.snippet.source === 'local' && <span className="tag tag--dark">Saved offline on this device</span>}
                 <h1>{state.snippet.title || 'Untitled snippet'}</h1>
                 <div className="snippet-meta">
                   <span>
@@ -109,7 +110,23 @@ export function SnippetPage() {
             </pre>
             <footer className="snippet-card-foot">
               <p>
-                Shared with <strong>Ahadu Tools</strong> · stored on Cloudflare Workers KV until {formatDate(state.snippet.expiresAt)}.
+                {state.snippet.source === 'local' ? (
+                  <>
+                    Saved in this browser’s IndexedDB. It will publish to <strong>Ahadu Tools</strong> automatically when
+                    you’re back online.
+                    {state.snippet.remoteId && (
+                      <>
+                        {' '}
+                        <Link to={`/s/${state.snippet.remoteId}`}>Open the published copy</Link>.
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    Shared with <strong>Ahadu Tools</strong> · stored on Cloudflare Workers KV until{' '}
+                    {formatDate(state.snippet.expiresAt)}.
+                  </>
+                )}
               </p>
               <Link to="/tools/share-snippet" className="btn btn--primary btn--sm">
                 <Plus size={15} aria-hidden="true" /> Share your own

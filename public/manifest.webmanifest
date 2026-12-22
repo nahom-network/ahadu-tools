@@ -1,0 +1,83 @@
+{
+  "id": "/",
+  "name": "Ahadu Tools",
+  "short_name": "Ahadu",
+  "description": "44 handy, private, browser-first utilities — Ebook to PDF, PDF tools, QR studio, codecs, calculators, and more. Works fully offline.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#F2F4ED",
+  "theme_color": "#13261F",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["utilities", "productivity", "developer"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ebook to PDF",
+      "short_name": "Ebook PDF",
+      "description": "Convert DRM-free MOBI and EPUB books to PDF on-device.",
+      "url": "/tools/ebook-to-pdf",
+      "icons": [
+        {
+          "src": "/icons/shortcut-ebook.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Share Snippet",
+      "short_name": "Share",
+      "description": "Share text or code with a short link.",
+      "url": "/tools/share-snippet",
+      "icons": [
+        {
+          "src": "/icons/shortcut-share.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "All tools",
+      "short_name": "Tools",
+      "description": "Browse all 44 tools.",
+      "url": "/#tools",
+      "icons": [
+        {
+          "src": "/icons/shortcut-tools.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

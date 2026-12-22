@@ -16,6 +16,7 @@
     "test:watch": "vitest --config vitest.config.ts",
     "test:e2e": "node tests/e2e.mjs",
     "build:wasm": "bash scripts/build-wasm.sh",
+    "icons": "node scripts/generate-icons.mjs",
     "deploy:worker": "bash scripts/deploy-worker.sh",
     "deploy:pages": "pnpm build && pnpm exec wrangler pages deploy dist --project-name ahadutools --branch main --commit-dirty=true",
     "deploy:all": "pnpm deploy:worker && pnpm deploy:pages"
@@ -34,6 +35,7 @@
     "marked": "^18.4.4",
     "pdf-lib": "^1.17.1",
     "pdf-lib-encrypt": "npm:pdf-lib-plus-encrypt@1.1.0",
+    "pdfjs-dist": "6.5.438",
     "prism-react-renderer": "^2.4.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",

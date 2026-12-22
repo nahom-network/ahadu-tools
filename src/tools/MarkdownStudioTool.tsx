@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import {
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { CopyButton } from '../components/CopyButton';
 import { useToast } from '../context/ToastContext';
+import { useDraftState } from '../hooks/useDraftState';
 import { downloadBlob } from '../lib/format';
 
 const DEFAULT_MARKDOWN = `# Notes from the workbench
@@ -89,7 +90,7 @@ const TOOLBAR: Array<{ action: ToolbarAction; label: string; icon: typeof Bold }
 
 export default function MarkdownStudioTool() {
   const { notify } = useToast();
-  const [draft, setDraft] = useState(DEFAULT_MARKDOWN);
+  const [draft, setDraft, draftMeta] = useDraftState('markdown-studio', DEFAULT_MARKDOWN);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const html = useMemo(() => {
@@ -236,7 +237,7 @@ ${html}
             <span>
               <Code2 size={15} aria-hidden="true" /> Markdown
             </span>
-            <small>Draft lives in this tab only</small>
+            <small>{draftMeta.savedAt ? 'Draft saved offline on this device' : 'Draft lives in this tab only'}</small>
           </header>
           <textarea
             ref={textareaRef}

@@ -702,6 +702,134 @@
   gap: 12px;
 }
 
+.tool-tile-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.tool-tile-pin {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  transition:
+    transform 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.tool-tile-pin:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ink);
+  background: var(--lime);
+}
+
+.tool-tile-pin.is-pinned {
+  background: var(--ink);
+  color: var(--lime);
+}
+
+.tool-tile-pin--flagship {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.tool-tile-pin--flagship.is-pinned {
+  background: var(--ink);
+  color: var(--lime);
+  border-color: var(--lime);
+}
+
+.flagship-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.tool-tile--pinned {
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.tool-tile--flagship.tool-tile--pinned {
+  box-shadow: 5px 5px 0 var(--orange);
+}
+
+.shelf-pinned {
+  margin-bottom: 22px;
+  padding: 18px 18px 20px;
+  border: 1.5px dashed var(--ink);
+  border-radius: 24px;
+  background: rgba(255, 254, 248, 0.52);
+}
+
+.shelf-pinned-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 14px;
+}
+
+.shelf-pinned-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 19px;
+  font-weight: 760;
+  letter-spacing: -0.025em;
+}
+
+.shelf-pinned-head h3 svg {
+  color: var(--orange);
+}
+
+.tools-grid--pinned {
+  margin-bottom: 0;
+}
+
+.pin-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.2;
+  box-shadow: 2px 2px 0 var(--ink);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.pin-button:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 3.5px 3.5px 0 var(--ink);
+  background: var(--lime);
+}
+
+.pin-button.is-pinned {
+  background: var(--ink);
+  color: var(--lime);
+  border-color: var(--ink);
+}
+
 .tool-tile-icon {
   display: grid;
   place-items: center;

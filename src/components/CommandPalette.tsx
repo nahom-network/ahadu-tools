@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CornerDownLeft, Search, X } from 'lucide-react';
+import { CornerDownLeft, Pin, Search, X } from 'lucide-react';
 import { TOOLS, searchTools } from '../data/tools';
+import { useFavorites } from '../hooks/useFavorites';
 import { ToolGlyph } from './ToolGlyph';
 
 interface CommandPaletteProps {
@@ -14,8 +15,21 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+  const { favorites } = useFavorites();
 
-  const results = useMemo(() => searchTools(query), [query]);
+  const results = useMemo(() => {
+    const base = searchTools(query);
+    if (!favorites.length) return base;
+    const order = new Map(favorites.map((slug, index) => [slug, index]));
+    return [...base].sort((a, b) => {
+      const aIndex = order.get(a.slug);
+      const bIndex = order.get(b.slug);
+      if (aIndex != null && bIndex != null) return aIndex - bIndex;
+      if (aIndex != null) return -1;
+      if (bIndex != null) return 1;
+      return 0;
+    });
+  }, [query, favorites]);
 
   useEffect(() => {
     if (!open) return;
@@ -102,10 +116,20 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                   <ToolGlyph slug={tool.slug} size={24} />
                 </span>
                 <span className="palette-item-copy">
-                  <strong>{tool.name}</strong>
+                  <strong>
+                    {favorites.includes(tool.slug) && (
+                      <Pin
+                        size={12}
+                        fill="currentColor"
+                        className="palette-item-pin"
+                        aria-label="Pinned"
+                      />
+                    )}
+                    {tool.name}
+                  </strong>
                   <span>{tool.tagline}</span>
                 </span>
-                <span className="tag tag--soft">{tool.category}</span>
+                <span className="tag tag--soft">{favorites.includes(tool.slug) ? 'Pinned' : tool.category}</span>
               </button>
             </li>
           ))}

@@ -7,7 +7,7 @@
 - **Frontend hosting:** Cloudflare Pages (`ahadutools`, direct upload from `dist/`)
 - **Backend:** Cloudflare Worker (`ahadu-tools-api`) + Workers KV (`SNIPPETS`)
 
-> Free to use, no account, no cookies, no analytics. **43 of the 44 tools** keep your files and text in the tab. **Share Snippet** is the one shelf tool that uses the cloud, and the **suggestion box** also posts to the same Worker — both are clearly labelled.
+> Free to use, no account, no cookies, no analytics. **43 of the 44 tools** keep your files and text in the tab. **Share Snippet** is the one shelf tool that uses the cloud, and the **suggestion box** also posts to the same Worker — both are clearly labelled. The whole app is also an **installable offline PWA**: a service worker precaches every tool, and IndexedDB stores drafts, cached snippets, and actions queued while offline until they can sync.
 
 ---
 
@@ -43,7 +43,7 @@
 | **Hash Generator** | Security | On-device | MD5, SHA-1, SHA-256, SHA-384, and SHA-512 for text or files using Web Crypto plus a local MD5 implementation. |
 | **Color Converter** | Design | On-device | HEX, RGB, HSL, HSV, CMYK, and CSS conversion with live preview and tint/shade strip. |
 | **JSON to TypeScript** | Developer | On-device | Infer nested interfaces and type aliases from JSON samples, with nullable-field option and `.ts` download. |
-| **QR Code Reader** | Design | On-device | Decode QR codes from uploaded images or screenshots locally with `jsQR`; copy text or open links. |
+| **QR Code Reader** | Design | On-device | Decode QR codes from uploaded images, screenshots, or a live camera feed locally with `jsQR`; copy text or open links. |
 | **WiFi QR Generator** | Design | On-device | Build escaped `WIFI:` QR payloads for WPA/WEP/open/hidden networks and download PNG or SVG. |
 | **Age Calculator** | Everyday | On-device | Exact age in years/months/days plus totals and next-birthday countdown. |
 | **Percentage Calculator** | Everyday | On-device | X% of Y, X is what % of Y, and percentage change — all live side by side. |
@@ -54,7 +54,7 @@
 | **Invoice Generator** | Everyday | On-device | Line items, discount, tax, currency, live preview, and a typeset downloadable PDF invoice via jsPDF. |
 | **Ethiopian Tax Calculator** | Everyday | On-device | 2025 amended PAYE brackets, 7%/11% pension, 30% corporate tax with 2.5% minimum floor, 15% VAT, and 15% capital gains/dividend tax in ETB. |
 | **PDF Compressor** | Files | On-device | Re-pack PDFs with compressed object streams and optional metadata stripping; shows before/after sizes. |
-| **PDF to Word** | Files | On-device | Extract selectable PDF text (including ToUnicode CMaps) and build an editable `.docx` locally with JSZip. |
+| **PDF to Word** | Files | On-device (PDF.js worker) | Extract selectable PDF text with Mozilla PDF.js (compressed streams, Type0/CMap fonts, Unicode, Form XObjects and multi-column reading order), rebuild paragraphs/headings, and build an editable `.docx` locally with JSZip. |
 | **Word to PDF** | Files | On-device | Read `.docx`/`.txt`/`.md` and typeset an A4 PDF with bold headings and page numbers via jsPDF. |
 | **PDF Password Protector** | Security | On-device | AES-encrypt PDFs with user/owner passwords and printing, copying, editing, annotation, and form permissions. |
 | **PDF Page Organizer** | Files | On-device | Visual page cards to reorder, rotate, duplicate, and delete pages before rebuilding with pdf-lib. |
@@ -164,32 +164,51 @@ Automated tests confirm 70+ page PDFs for *Alice in Wonderland* (plain and illus
                          └─────────────────────────────────────────┘
 ```
 
+### Offline PWA
+
+- **Installable:** `public/manifest.webmanifest` declares standalone display, theme/background colours, 192/512 PNG icons plus maskable variants, app shortcuts, and an Apple touch icon. The header exposes an **Install app** button when the browser offers `beforeinstallprompt`.
+- **Service worker:** `pwa/sw.js` is rendered by a small Vite plugin into `dist/sw.js` with a hashed build ID and a generated precache manifest covering the HTML shell, every lazy tool chunk, CSS, fonts, WASM, icons, samples, and the offline fallback. Navigation is network-first with an offline shell fallback; immutable assets are cache-first; unversioned files use stale-while-revalidate. Old caches are removed on activation.
+- **IndexedDB (`ahadu-tools`):** four object stores — `drafts` (per-tool input drafts such as Markdown Studio, Text Tidy, Share Snippet, Text to ASCII, Code to Image, and suggestions), `snippets` (cloud and local offline snippets so `/s/:id` still works offline), `outbox` (snippets/suggestions queued while offline), and `meta` (cached API stats plus pinned/favorite tool preferences). Queued items flush automatically when the browser returns online, and the PWA banner shows offline/pending state.
+- **Pinned tools:** pin or unpin any tool from its shelf card or tool page. Pinned tools are stored in IndexedDB, shown in a **Pinned tools** section first on the shelf, sorted first in the command palette, and stay available offline.
+- **Offline cloud tools:** Share Snippet creates a local `/s/local-…` link backed by IndexedDB when offline and publishes it once connectivity returns; suggestions are queued the same way.
+- **Camera QR scanning:** QR Code Reader can decode uploaded images or a live camera stream locally with `jsQR`. The camera is released immediately after a successful decode, with clear errors for denied permissions or missing devices. `_headers` allows `camera=(self)` for this origin only.
+
 ### Project layout
 
 ```text
 .
-├── index.html                  Meta, OG/Twitter tags
+├── index.html                  Meta, OG/Twitter tags, manifest + apple icons
+├── pwa/sw.js                   Service worker template (precache manifest injected at build)
 ├── public/
-│   ├── _headers                CSP (allows 'wasm-unsafe-eval'), security + cache rules
+│   ├── _headers                CSP (allows 'wasm-unsafe-eval'), SW/manifest cache rules
 │   ├── _redirects              SPA fallback for Pages
+│   ├── manifest.webmanifest    Installable PWA manifest
+│   ├── offline.html            Static offline fallback
+│   ├── pdfjs/                  Bundled PDF.js CMaps, standard fonts, WASM helpers + license
+│   ├── icons/                  Generated 192/512/maskable/shortcut PNG icons
 │   ├── samples/                Sample books (Alice, MOBI + EPUB)
 │   ├── wasm/mobi_core.wasm     Prebuilt WASM (worker imports from src/wasm)
 │   ├── favicon.svg, og.png, og.svg, robots.txt, sitemap.xml
 ├── src/
-│   ├── components/             Header, footer, palette, dropzone, converters, SuggestionBox
+│   ├── components/             Header, footer, palette, dropzone, converters, SuggestionBox, PwaManager
 │   ├── context/                Toast + command-palette providers
 │   ├── data/tools.ts           Registry for all 44 tools
 │   ├── data/wordlist.ts        EFF Short Wordlist 1 (1,296 words)
+│   ├── hooks/                  useDraftState (IndexedDB drafts), useOnlineStatus
 │   ├── lib/
+│   │   ├── idb.ts              IndexedDB wrapper (drafts, snippets, outbox, meta)
+│   │   ├── sync.ts             Online outbox sync queue
+│   │   ├── pdfText.ts          PDF.js worker text extraction + paragraph/column layout
 │   │   ├── mobiPdf.ts          In-browser PDF layout/typography engine
 │   │   ├── mobiEngine.ts       Worker bridge for MOBI WASM
 │   │   ├── epubEngine.ts       EPUB 2/3 unzip + extraction
 │   │   ├── api.ts              Typed Worker client (snippets, suggestions, stats)
 │   │   ├── md5.ts, color.ts, format.ts
 │   ├── pages/                  Home, Tool, Snippet (/s/:id), 404
+│   ├── pwa/                    Service worker registration + install prompt helpers
 │   ├── tools/                  Lazy-loaded tool components
 │   ├── workers/mobi.worker.ts  Module worker that runs the WASM core
-│   ├── styles/                 base, site, home, tool, tools, converter
+│   ├── styles/                 base, site, home, tool, tools, converter, pwa
 │   └── assets/fonts/           Spectral TTFs + OFL licence
 ├── wasm/mobi_core/             Rust source, Cargo.toml, unit tests
 ├── backend/
@@ -197,6 +216,7 @@ Automated tests confirm 70+ page PDFs for *Alice in Wonderland* (plain and illus
 │   ├── wrangler.toml           Worker config, KV binding, vars
 │   └── tsconfig.json
 ├── scripts/
+│   ├── generate-icons.mjs      Renders PWA/maskable/apple/shortcut PNG icons
 │   ├── build-wasm.sh           cargo build → public/wasm + src/wasm
 │   └── deploy-worker.sh        typecheck + wrangler deploy
 ├── tests/

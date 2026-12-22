@@ -5,6 +5,7 @@ import type { PrismTheme } from 'prism-react-renderer';
 import { toPng } from 'html-to-image';
 import { AlertCircle, Image as ImageIcon, LoaderCircle, RefreshCw, Sparkles } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
+import { useDraftState } from '../hooks/useDraftState';
 import { cx, downloadBlob, formatNumber, sanitizeFilename, toArrayBuffer } from '../lib/format';
 
 const EXPORT_WIDTH = 880;
@@ -243,13 +244,13 @@ function dataUrlToBlob(dataUrl: string): Blob {
 
 export default function CodeToImageTool() {
   const { notify } = useToast();
-  const [code, setCode] = useState(SAMPLE_CODE);
-  const [language, setLanguage] = useState('javascript');
-  const [themeKey, setThemeKey] = useState('midnight');
-  const [filename, setFilename] = useState('');
-  const [fontSize, setFontSize] = useState(14);
-  const [padding, setPadding] = useState(44);
-  const [lineNumbers, setLineNumbers] = useState(true);
+  const [code, setCode] = useDraftState('code-to-image:code', SAMPLE_CODE);
+  const [language, setLanguage] = useDraftState('code-to-image:language', 'javascript');
+  const [themeKey, setThemeKey] = useDraftState('code-to-image:theme', 'midnight');
+  const [filename, setFilename] = useDraftState('code-to-image:filename', '');
+  const [fontSize, setFontSize] = useDraftState('code-to-image:fontSize', 14);
+  const [padding, setPadding] = useDraftState('code-to-image:padding', 44);
+  const [lineNumbers, setLineNumbers] = useDraftState('code-to-image:lineNumbers', true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState('');
   const [scale, setScale] = useState(1);

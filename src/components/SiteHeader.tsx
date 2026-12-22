@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, Search, X } from 'lucide-react';
 import { Logo } from './Logo';
+import { InstallButton } from './InstallButton';
 import { usePalette } from '../context/PaletteContext';
 
 export function SiteHeader() {
@@ -46,6 +47,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="site-header-actions">
+          <InstallButton className="install-trigger" />
           <button type="button" className="search-trigger" onClick={openPalette} aria-label="Find a tool">
             <Search size={16} aria-hidden="true" />
             <span>Find a tool</span>
@@ -79,6 +81,7 @@ export function SiteHeader() {
             <Link to="/tools/share-snippet" onClick={() => setMenuOpen(false)}>
               Share a snippet
             </Link>
+            <InstallButton className="btn btn--outline" />
             <button
               type="button"
               className="btn btn--primary btn--sm"
