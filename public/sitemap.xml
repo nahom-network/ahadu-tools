@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ahadutools.pages.dev/</loc><priority>1.0</priority></url>
+  <url><loc>https://ahadutools.pages.dev/tools/ebook-to-pdf</loc><priority>0.9</priority></url>
+  <url><loc>https://ahadutools.pages.dev/tools/merge-pdf</loc><priority>0.8</priority></url>
+  <url><loc>https://ahadutools.pages.dev/tools/image-converter</loc><priority>0.8</priority></url>
+  <url><loc>https://ahadutools.pages.dev/tools/qr-studio</loc><priority>0.8</priority></url>
+  <url><loc>https://ahadutools.pages.dev/tools/color-lab</loc><priority>0.8</priority></url>
+  <url><loc>https://ahadutools.pages.dev/tools/markdown-studio</loc><priority>0.8</priority></url>
+  <url><loc>https://ahadutools.pages.dev/tools/text-tidy</loc><priority>0.8</priority></url>
+  <url><loc>https://ahadutools.pages.dev/tools/share-snippet</loc><priority>0.8</priority></url>
+  <url><loc>https://ahadutools.pages.dev/tools/base64-url</loc><priority>0.8</priority></url>
+  <url><loc>https://ahadutools.pages.dev/tools/file-checksum</loc><priority>0.8</priority></url>
+  <url><loc>https://ahadutools.pages.dev/tools/passphrase-forge</loc><priority>0.8</priority></url>
+</urlset>

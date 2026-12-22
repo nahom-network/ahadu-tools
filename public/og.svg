@@ -1,30 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#F3F4EE"/>
-  <g opacity="0.5" fill="#13261F">
-    <circle cx="60" cy="60" r="2"/><circle cx="360" cy="60" r="2"/><circle cx="660" cy="60" r="2"/><circle cx="960" cy="60" r="2"/>
+  <g opacity="0.45" fill="#13261F">
+    <circle cx="80" cy="42" r="2"/><circle cx="380" cy="42" r="2"/><circle cx="680" cy="42" r="2"/><circle cx="980" cy="42" r="2"/>
   </g>
-  <rect x="804" y="104" width="88" height="88" rx="24" fill="#13261F"/>
-  <path d="M830 168L848 128L866 168" fill="none" stroke="#D8F06A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M839 154H857" fill="none" stroke="#FF5B2F" stroke-width="9" stroke-linecap="round"/>
-  <text x="916" y="164" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="54" fill="#13261F">ahadu</text>
-  <text x="76" y="286" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="92" letter-spacing="-4" fill="#13261F">Everyday tools,</text>
-  <text x="76" y="386" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="92" letter-spacing="-4" fill="#13261F">minus the fuss.</text>
-  <text x="80" y="454" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#44564D">MOBI &amp; EPUB to PDF with WebAssembly, right in your browser.</text>
-  <g transform="translate(80 508)">
-    <rect width="206" height="58" rx="29" fill="#FF5B2F"/>
-    <text x="34" y="37" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="22" fill="#13261F">Open the toolbox</text>
+  <rect x="76" y="58" width="72" height="72" rx="20" fill="#13261F"/>
+  <path d="M96 113L112 77L128 113" fill="none" stroke="#D8F06A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M104 101H120" fill="none" stroke="#FF5B2F" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="129" cy="79" r="4.5" fill="#FF5B2F"/>
+  <text x="166" y="112" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="50" letter-spacing="-2" fill="#13261F">ahadu</text>
+  <text x="338" y="110" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="18" fill="#13261F" opacity="0.55">tools</text>
+
+  <text x="76" y="268" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="88" letter-spacing="-4" fill="#13261F">Everyday tools,</text>
+  <text x="76" y="356" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="88" letter-spacing="-4" fill="#13261F">minus the fuss.</text>
+  <rect x="78" y="374" width="666" height="15" rx="7.5" fill="#D8F06A"/>
+  <text x="80" y="432" font-family="Arial, Helvetica, sans-serif" font-size="27" fill="#44564D">MOBI &amp; EPUB to PDF, right in your browser.</text>
+  <g transform="translate(80 470)">
+    <rect width="288" height="62" rx="31" fill="#FF5B2F" stroke="#13261F" stroke-width="2.5"/>
+    <text x="34" y="39" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="23" fill="#13261F">Open the toolbox</text>
   </g>
-  <g transform="translate(820 380) rotate(6)">
-    <rect width="270" height="170" rx="18" fill="#2B49FF"/>
-    <rect x="26" y="30" width="150" height="14" rx="7" fill="#DDE5FF"/>
-    <rect x="26" y="58" width="216" height="10" rx="5" fill="#DDE5FF" opacity="0.7"/>
-    <rect x="26" y="80" width="196" height="10" rx="5" fill="#DDE5FF" opacity="0.7"/>
-    <rect x="26" y="118" width="92" height="26" rx="13" fill="#D8F06A"/>
+
+  <g transform="translate(838 372) rotate(9)">
+    <rect width="246" height="150" rx="22" fill="#2B49FF"/>
+    <rect x="26" y="28" width="136" height="13" rx="6.5" fill="#DDE5FF"/>
+    <rect x="26" y="54" width="196" height="10" rx="5" fill="#DDE5FF" opacity="0.7"/>
+    <rect x="26" y="76" width="166" height="10" rx="5" fill="#DDE5FF" opacity="0.7"/>
+    <rect x="26" y="106" width="94" height="24" rx="12" fill="#D8F06A"/>
   </g>
-  <g transform="translate(730 450) rotate(-7)">
-    <rect width="270" height="150" rx="18" fill="#D8F06A"/>
-    <rect x="26" y="30" width="180" height="14" rx="7" fill="#13261F"/>
-    <rect x="26" y="58" width="216" height="10" rx="5" fill="#13261F" opacity="0.6"/>
-    <rect x="26" y="80" width="150" height="10" rx="5" fill="#13261F" opacity="0.6"/>
+  <g transform="translate(768 458) rotate(-7)">
+    <rect width="226" height="136" rx="22" fill="#D8F06A" stroke="#13261F" stroke-width="2.5"/>
+    <rect x="26" y="28" width="150" height="13" rx="6.5" fill="#13261F"/>
+    <rect x="26" y="54" width="174" height="10" rx="5" fill="#13261F" opacity="0.55"/>
+    <rect x="26" y="76" width="126" height="10" rx="5" fill="#13261F" opacity="0.55"/>
+  </g>
+  <g transform="translate(1052 292) rotate(12)">
+    <rect width="64" height="64" rx="16" fill="#FF5B2F" stroke="#13261F" stroke-width="2.5"/>
+    <path d="M20 34l10-14 10 14" fill="none" stroke="#13261F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>

@@ -1,0 +1,12 @@
+name = "ahadu-tools-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://ahadutools.pages.dev,https://*.ahadutools.pages.dev,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173"
+RATE_LIMIT_PER_HOUR = "40"
+
+[[kv_namespaces]]
+binding = "SNIPPETS"
+id = "9e22ec4ab6474f2a8588b7837206a358"
