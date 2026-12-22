@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
+import JSZip from 'jszip';
+import QRCode from 'qrcode';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = (process.env.BASE_URL ?? 'http://localhost:4173').replace(/\/+$/, '');
@@ -32,6 +34,7 @@ page.on('console', (message) => {
 });
 
 let passed = 0;
+let totalTools = 0;
 async function step(name, fn) {
   process.stdout.write(`• ${name} … `);
   try {
@@ -71,26 +74,28 @@ async function hasNoOverflow(target = page) {
 await step('home page loads with hero, shelf, and live cloud status', async () => {
   await goto('/');
   assert.match(await page.title(), /Ahadu Tools/);
-  assert.equal(await page.locator('.tool-tile').count(), 16);
+  totalTools = await page.locator('.tool-tile').count();
+  assert.ok(totalTools >= 17, `expected at least 17 tools on the shelf, got ${totalTools}`);
   assert.match(await page.locator('h1').innerText(), /Everyday tools/);
   await page.locator('.footer-status', { hasText: 'Cloud API online' }).waitFor({ timeout: 12000 });
   await hasNoOverflow();
 });
 
 await step('shelf search and category filters work', async () => {
-  await page.locator('#shelf-search-input').fill('qr');
+  await page.locator('#shelf-search-input').fill('color wheel');
   await page.locator('.tool-tile').first().waitFor();
   assert.equal(await page.locator('.tool-tile').count(), 1);
-  assert.equal(await page.locator('.tool-tile h3').innerText(), 'QR Studio');
+  assert.equal(await page.locator('.tool-tile h3').innerText(), 'Color Wheel');
   await page.getByRole('button', { name: 'Clear search' }).click();
   await page.getByRole('button', { name: /^Design/ }).click();
-  assert.equal(await page.locator('.tool-tile').count(), 4);
+  const designCount = await page.locator('.tool-tile').count();
+  assert.ok(designCount >= 5, `expected at least 5 design tools, got ${designCount}`);
   await page.getByRole('button', { name: /^All/ }).click();
-  assert.equal(await page.locator('.tool-tile').count(), 16);
+  assert.equal(await page.locator('.tool-tile').count(), totalTools);
   await page.locator('#shelf-search-input').fill('zzzz');
   await page.locator('.shelf-empty').waitFor();
   await page.getByRole('button', { name: 'Clear filters' }).click();
-  assert.equal(await page.locator('.tool-tile').count(), 16);
+  assert.equal(await page.locator('.tool-tile').count(), totalTools);
 });
 
 await step('command palette opens with Ctrl+K and navigates', async () => {
@@ -185,6 +190,39 @@ await step('Color Lab builds a five-colour palette, ramp, and CSS export', async
   assert.match(await page.locator('.css-code').innerText(), new RegExp(`--color-base: ${after};`));
 });
 
+await step('Color Wheel plots compatible colours, responds to wheel picks, and exports CSS', async () => {
+  await goto('/tools/color-wheel');
+  assert.equal(await page.locator('.wheel-canvas').count(), 1);
+  assert.equal(await page.locator('.harmony-swatch').count(), 3);
+  assert.match(await page.locator('.css-code').innerText(), /--wheel-base: #FF5B2F;/);
+
+  await page.getByRole('button', { name: 'Complementary', exact: true }).click();
+  assert.equal(await page.locator('.harmony-swatch').count(), 2);
+
+  const before = await page.locator('.wheel-color-pick input[type="text"]').inputValue();
+  const wheel = await page.locator('.wheel-overlay').boundingBox();
+  assert.ok(wheel, 'colour wheel should be laid out');
+  await page.mouse.click(wheel.x + wheel.width * 0.86, wheel.y + wheel.height * 0.5);
+  await page.waitForFunction(
+    (previous) => (document.querySelector('.wheel-color-pick input[type="text"]')?.value ?? '') !== previous,
+    before,
+  );
+
+  await page.locator('.harmony-swatch').nth(1).click();
+  const rotated = await page.locator('.wheel-color-pick input[type="text"]').inputValue();
+  await page.waitForFunction(
+    (expected) => (document.querySelector('.css-code')?.textContent ?? '').includes(`--wheel-base: ${expected};`),
+    rotated,
+  );
+
+  await page.getByRole('button', { name: 'Tetradic', exact: true }).click();
+  assert.equal(await page.locator('.harmony-swatch').count(), 4);
+  await page.getByRole('button', { name: 'Monochromatic', exact: true }).click();
+  assert.equal(await page.locator('.harmony-swatch').count(), 4);
+  await page.getByRole('button', { name: 'Analogous', exact: true }).click();
+  assert.equal(await page.locator('.harmony-swatch').count(), 3);
+});
+
 await step('Markdown Studio renders sanitised Markdown and exports .md and .html', async () => {
   await goto('/tools/markdown-studio');
   assert.match(await page.locator('.md-prose').innerText(), /Notes from the workbench/);
@@ -218,6 +256,47 @@ await step('QR Studio fits its preview and downloads PNG + SVG', async () => {
   assert.match(svg.buffer.toString('utf8'), /<svg/);
 });
 
+await step('QR Studio builds styled Wi-Fi and contact codes with a centre logo', async () => {
+  await goto('/tools/qr-studio');
+  await page.waitForFunction(() => !document.querySelector('.qr-preview-empty'));
+  await page.getByRole('button', { name: 'Cobalt', exact: true }).click();
+  await page.getByRole('button', { name: 'Dots', exact: true }).click();
+  await page.getByRole('button', { name: 'Wi-Fi', exact: true }).click();
+  await page.locator('#qr-wifi-ssid').fill('AhaduNet');
+  await page.locator('#qr-wifi-password').fill('secret123');
+  assert.equal(await page.locator('.qr-payload-preview').innerText(), 'WIFI:T:WPA;S:AhaduNet;P:secret123;;');
+  await page.waitForFunction(() => !document.querySelector('.qr-preview-empty'));
+
+  await page.locator('#qr-logo-input').setInputFiles(fixture('sample.png'));
+  await page.locator('.qr-logo-thumb').waitFor();
+  assert.equal(await page.getByRole('button', { name: 'H', exact: true }).getAttribute('aria-pressed'), 'true');
+  await page.waitForFunction(() => {
+    const image = document.querySelector('.qr-logo-thumb');
+    return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
+  });
+  await page.waitForTimeout(150);
+
+  const svg = await download(page.getByRole('button', { name: 'SVG', exact: true }), 'qr-styled.svg');
+  const svgText = svg.buffer.toString('utf8');
+  assert.match(svgText, /<svg/);
+  assert.match(svgText, /<circle /);
+  assert.match(svgText, /<image /);
+  assert.match(svgText, /#1E37D6/);
+  const png = await download(page.getByRole('button', { name: /PNG · 512px/ }), 'qr-styled.png');
+  assert.deepEqual([...png.buffer.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+  assert.equal(png.buffer.readUInt32BE(16), 512);
+  assert.equal(png.buffer.readUInt32BE(20), 512);
+
+  await page.getByRole('button', { name: 'Contact', exact: true }).click();
+  await page.locator('#qr-contact-name').fill('Selam Bekele');
+  await page.locator('#qr-contact-phone').fill('+251911234567');
+  const vcard = await page.locator('.qr-payload-preview').innerText();
+  assert.match(vcard, /BEGIN:VCARD/);
+  assert.match(vcard, /FN:Selam Bekele/);
+  assert.match(vcard, /TEL;TYPE=CELL:\+251911234567/);
+  assert.match(vcard, /END:VCARD/);
+});
+
 await step('Image Converter resizes PNG to 320px JPEG and downloads it', async () => {
   await goto('/tools/image-converter');
   await page.locator('.tool-workbench input[type=file]').setInputFiles(fixture('sample.png'));
@@ -230,6 +309,36 @@ await step('Image Converter resizes PNG to 320px JPEG and downloads it', async (
   const jpeg = await download(page.getByRole('button', { name: /Download JPEG/ }), 'sample-320.jpg');
   assert.deepEqual([...jpeg.buffer.subarray(0, 3)], [0xff, 0xd8, 0xff]);
   assert.ok(jpeg.buffer.length > 1000);
+});
+
+await step('Image Converter crops interactively to a square PNG', async () => {
+  await goto('/tools/image-converter');
+  await page.locator('.tool-workbench input[type=file]').setInputFiles(fixture('sample.png'));
+  await page.locator('.image-preview img').waitFor();
+  await page.getByRole('button', { name: 'Crop image' }).click();
+  assert.equal(await page.locator('.crop-box').count(), 1);
+  const before = await page.locator('.crop-bar-head .mono').innerText();
+  const handle = await page.locator('.crop-handle--se').boundingBox();
+  assert.ok(handle, 'crop corner handle should be visible');
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handle.x - 70, handle.y - 40, { steps: 6 });
+  await page.mouse.up();
+  const afterDrag = await page.locator('.crop-bar-head .mono').innerText();
+  assert.notEqual(afterDrag, before, 'dragging the corner handle should resize the crop box');
+
+  await page.getByRole('button', { name: 'Reset crop' }).click();
+  await page.getByRole('button', { name: '1:1', exact: true }).click();
+  assert.match(await page.locator('.crop-bar').innerText(), /400 × 400 px/);
+  assert.match(await page.locator('.image-preview-meta').innerText(), /cropped to 400 × 400/);
+  await page.getByRole('button', { name: 'PNG', exact: true }).click();
+  await page.getByRole('button', { name: 'Convert image' }).click();
+  await page.locator('.result-card').waitFor();
+  assert.match(await page.locator('.result-card').innerText(), /400 × 400/);
+  const cropped = await download(page.getByRole('button', { name: /Download PNG/ }), 'sample-cropped.png');
+  assert.deepEqual([...cropped.buffer.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  assert.equal(cropped.buffer.readUInt32BE(16), 400);
+  assert.equal(cropped.buffer.readUInt32BE(20), 400);
 });
 
 await step('Merge PDFs combines two generated PDFs into one five-page file', async () => {
@@ -404,6 +513,198 @@ await step('Code to Image highlights code and exports a crisp 2× PNG', async ()
 });
 
 // ---------------------------------------------------------------------------
+// Developer, everyday, and PDF workbench tools
+// ---------------------------------------------------------------------------
+
+await step('JWT Decoder, Regex Tester, YAML ↔ JSON, and Diff Checker work live', async () => {
+  await goto('/tools/jwt-decoder');
+  assert.match(await page.locator('.tool-pad').innerText(), /HS256/);
+  await page.locator('#jwt-input').fill('bad');
+  await page.locator('.alert').waitFor();
+
+  await goto('/tools/regex-tester');
+  await page.locator('#regex-pattern').fill('\\d+');
+  await page.locator('#regex-text').fill('a1 b22 c333');
+  assert.equal(await page.locator('.regex-mark').count(), 3);
+
+  await goto('/tools/yaml-json');
+  assert.match(await page.locator('#yaml-json-output').inputValue(), /"name": "Ahadu Tools"/);
+  await page.getByRole('button', { name: 'JSON → YAML' }).click();
+  await page.waitForFunction(() => document.querySelector('#yaml-json-output')?.value?.includes('name: Ahadu Tools'));
+
+  await goto('/tools/diff-checker');
+  await page.locator('#diff-left').fill('one\ntwo');
+  await page.locator('#diff-right').fill('one\nthree\ntwo');
+  await page.waitForFunction(() => document.querySelector('.diff-stats')?.textContent?.includes('1 added'));
+});
+
+await step('Cron Generator, HTML entities, timestamps, hashes, JSON→TS, and colour convert', async () => {
+  await goto('/tools/cron-expression-generator');
+  assert.match(await page.locator('.cron-description').innerText(), /weekday/i);
+  assert.equal(await page.locator('.run-list li').count(), 5);
+
+  await goto('/tools/html-entity-encoder');
+  await page.locator('#html-entity-input').fill('<b>&"</b>');
+  assert.equal(await page.locator('#html-entity-output').inputValue(), '&lt;b&gt;&amp;&quot;&lt;/b&gt;');
+
+  await goto('/tools/unix-timestamp-converter');
+  await page.locator('#timestamp-input').fill('0');
+  assert.match(await page.locator('.tool-pad').innerText(), /1970-01-01T00:00:00\.000Z/);
+
+  await goto('/tools/hash-generator');
+  await page.locator('#hash-input').fill('abc');
+  await page.waitForFunction(() =>
+    (document.querySelector('.hash-list')?.textContent ?? '').includes('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'),
+  );
+
+  await goto('/tools/json-to-typescript');
+  assert.match(await page.locator('#json-ts-output').innerText(), /interface Root/);
+
+  await goto('/tools/color-converter');
+  await page.locator('#color-convert-input').fill('rgb(255, 0, 0)');
+  assert.match(await page.locator('.tool-pad').innerText(), /#FF0000/);
+});
+
+await step('QR reader, Wi-Fi QR, age, percentage, loan, date, currency, and unit calculators work', async () => {
+  const qrPath = path.join(OUT, 'e2e-qr.png');
+  fs.writeFileSync(qrPath, await QRCode.toBuffer('https://ahadu.dev/hello', { width: 300 }));
+  await goto('/tools/qr-code-reader');
+  await page.locator('#qr-file').setInputFiles(qrPath);
+  await page.locator('#qr-reader-result').waitFor();
+  assert.match(await page.locator('#qr-reader-result').innerText(), /https:\/\/ahadu\.dev\/hello/);
+
+  await goto('/tools/wifi-qr-generator');
+  await page.waitForFunction(() => document.querySelector('.qr-preview img')?.src?.startsWith('data:image/png'));
+
+  await goto('/tools/age-calculator');
+  await page.locator('#age-birth').fill('2000-01-01');
+  await page.locator('#age-asof').fill('2020-01-01');
+  assert.match(await page.locator('.big-result-line').innerText(), /20\s+years/);
+
+  await goto('/tools/percentage-calculator');
+  await page.locator('#pct-of-percent').fill('15');
+  await page.locator('#pct-of-value').fill('2400');
+  assert.equal(await page.locator('#pct-of-result').innerText(), '360');
+
+  await goto('/tools/loan-calculator');
+  await page.locator('#loan-principal').fill('100000');
+  await page.locator('#loan-rate').fill('12');
+  await page.locator('#loan-years').fill('1');
+  await page.waitForFunction(() => document.querySelector('#loan-payment')?.textContent?.includes('8,884'));
+
+  await goto('/tools/date-calculator');
+  await page.locator('#date-start').fill('2026-01-01');
+  await page.locator('#date-end').fill('2026-01-15');
+  await page.waitForFunction(() => document.querySelector('.tool-pad')?.textContent?.includes('14'));
+
+  await goto('/tools/currency-converter');
+  await page.locator('#currency-amount').fill('1');
+  assert.match(await page.locator('#currency-result').innerText(), /155\.00/);
+
+  await goto('/tools/unit-converter');
+  await page.locator('#unit-value').fill('1');
+  await page.locator('#unit-from').selectOption('m');
+  await page.locator('#unit-to').selectOption('ft');
+  assert.match(await page.locator('#unit-result').innerText(), /3\.2808/);
+});
+
+await step('Ethiopian tax calculator and invoice generator work', async () => {
+  await goto('/tools/ethiopian-tax-calculator');
+  await page.locator('#tax-gross').fill('10000');
+  await page.locator('#tax-basic').fill('10000');
+  assert.equal(await page.locator('#tax-employment-result').innerText(), '1,475.00');
+  await page.locator('#tax-profit').fill('1000');
+  await page.locator('#tax-turnover').fill('1000000');
+  assert.match(await page.locator('.tool-pad').innerText(), /25,000\.00/);
+
+  await goto('/tools/invoice-generator');
+  await page.locator('#invoice-business').fill('Ahadu Test Co');
+  const pdf = await download(page.getByRole('button', { name: /Download PDF invoice/ }), 'e2e-invoice.pdf');
+  assert.equal(pdf.buffer.subarray(0, 5).toString('latin1'), '%PDF-');
+  const doc = await PDFDocument.load(pdf.buffer);
+  assert.ok(doc.getPageCount() >= 1);
+});
+
+const makeWorkbenchPdf = async (name, pages, withForm = false) => {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (let i = 0; i < pages; i += 1) {
+    const page = doc.addPage([400, 500]);
+    page.drawText(`Hello Ahadu page ${i + 1}`, { x: 40, y: 420, size: 16, font });
+  }
+  if (withForm) {
+    const form = doc.getForm();
+    form.createTextField('fullName').addToPage(doc.getPage(0), { x: 40, y: 200, width: 200, height: 30 });
+    form.createCheckBox('agree').addToPage(doc.getPage(0), { x: 40, y: 150, width: 20, height: 20 });
+  }
+  const target = path.join(OUT, name);
+  fs.writeFileSync(target, await doc.save());
+  return target;
+};
+
+await step('PDF compressor, PDF to Word, and Word to PDF convert locally', async () => {
+  const src = await makeWorkbenchPdf('e2e-workbench.pdf', 2);
+  await goto('/tools/pdf-compressor');
+  await page.locator('#pdf-compress-file').setInputFiles(src);
+  await page.locator('.util-card--accent').waitFor();
+  const compact = await download(page.getByRole('button', { name: /Download optimised PDF/ }), 'e2e-compact.pdf');
+  assert.equal((await PDFDocument.load(compact.buffer)).getPageCount(), 2);
+
+  await goto('/tools/pdf-to-word');
+  await page.locator('#pdf-word-file').setInputFiles(src);
+  await page.locator('.util-card--accent').waitFor();
+  const docx = await download(page.getByRole('button', { name: /Download \.docx/ }), 'e2e-out.docx');
+  const zip = await JSZip.loadAsync(docx.buffer);
+  const xml = await zip.file('word/document.xml').async('string');
+  assert.match(xml, /Hello Ahadu page 1/);
+
+  const wordZip = new JSZip();
+  wordZip.file('[Content_Types].xml', '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  wordZip.file('word/document.xml', '<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Hello from Word doc.</w:t></w:r></w:p></w:body></w:document>');
+  const wordPath = path.join(OUT, 'e2e-input.docx');
+  fs.writeFileSync(wordPath, await wordZip.generateAsync({ type: 'nodebuffer' }));
+  await goto('/tools/word-to-pdf');
+  await page.locator('#word-pdf-file').setInputFiles(wordPath);
+  await page.locator('.util-card--accent').waitFor();
+  const pdf = await download(page.getByRole('button', { name: /Download PDF/ }), 'e2e-word.pdf');
+  assert.equal(pdf.buffer.subarray(0, 5).toString('latin1'), '%PDF-');
+});
+
+await step('PDF password protector, page organizer, and form filler work', async () => {
+  const src = await makeWorkbenchPdf('e2e-tools.pdf', 3, true);
+  await goto('/tools/pdf-password-protector');
+  await page.locator('#pdf-password-file').setInputFiles(src);
+  await page.locator('#pdf-user-password').fill('secret123');
+  await page.getByRole('button', { name: 'Protect PDF' }).click();
+  await page.locator('.util-card--accent').waitFor();
+  const protectedPdf = await download(page.getByRole('button', { name: /Download protected PDF/ }), 'e2e-protected.pdf');
+  assert.ok(protectedPdf.buffer.includes(Buffer.from('/Encrypt')));
+
+  await goto('/tools/pdf-page-organizer');
+  await page.locator('#pdf-organizer-file').setInputFiles(src);
+  await page.locator('.page-card').nth(2).waitFor();
+  await page.getByRole('button', { name: 'Move page 3 up' }).click();
+  await page.getByRole('button', { name: 'Rotate page 1' }).click();
+  await page.getByRole('button', { name: /Apply changes/ }).click();
+  await page.locator('.util-card--accent').waitFor();
+  const organized = await download(page.getByRole('button', { name: 'Download PDF' }), 'e2e-organized.pdf');
+  const organizedDoc = await PDFDocument.load(organized.buffer);
+  assert.equal(organizedDoc.getPageCount(), 3);
+  assert.equal(organizedDoc.getPage(0).getRotation().angle, 90);
+
+  await goto('/tools/pdf-form-filler');
+  await page.locator('#pdf-form-file').setInputFiles(src);
+  await page.locator('#form-fullName').fill('Abebe Bikila');
+  await page.getByRole('checkbox', { name: 'agree' }).check();
+  await page.getByRole('button', { name: /Fill & prepare PDF/ }).click();
+  await page.locator('.util-card--accent').waitFor();
+  const filled = await download(page.getByRole('button', { name: /Download filled PDF/ }), 'e2e-filled.pdf');
+  const filledDoc = await PDFDocument.load(filled.buffer);
+  assert.equal(filledDoc.getForm().getTextField('fullName').getText(), 'Abebe Bikila');
+  assert.equal(filledDoc.getForm().getCheckBox('agree').isChecked(), true);
+});
+
+// ---------------------------------------------------------------------------
 // Cloud-backed tools: live Worker + KV
 // ---------------------------------------------------------------------------
 
@@ -547,12 +848,12 @@ await step('unknown route renders the custom 404 page', async () => {
   assert.match(await page.locator('.notfound').innerText(), /isn’t on the bench/);
   await page.getByRole('link', { name: /Back to Ahadu/ }).click();
   await page.waitForURL(`${BASE}/`);
-  await page.locator('.tool-tile').nth(15).waitFor();
-  assert.equal(await page.locator('.tool-tile').count(), 16);
+  await page.locator('.tool-tile').last().waitFor();
+  assert.ok((await page.locator('.tool-tile').count()) >= 17);
 });
 
 await step('all tool routes have no horizontal overflow', async () => {
-  const slugs = [
+  const required = [
     'ebook-to-pdf',
     'merge-pdf',
     'image-converter',
@@ -560,6 +861,7 @@ await step('all tool routes have no horizontal overflow', async () => {
     'file-base64',
     'qr-studio',
     'color-lab',
+    'color-wheel',
     'image-to-ascii',
     'text-to-ascii',
     'code-to-image',
@@ -570,6 +872,11 @@ await step('all tool routes have no horizontal overflow', async () => {
     'file-checksum',
     'passphrase-forge',
   ];
+  await goto('/');
+  const slugs = await page.locator('.tool-tile').evaluateAll((tiles) =>
+    tiles.map((tile) => (tile.getAttribute('href') ?? '').replace(/^\/tools\//, '')).filter(Boolean),
+  );
+  for (const slug of required) assert.ok(slugs.includes(slug), `missing route ${slug}`);
   for (const slug of slugs) {
     await goto(`/tools/${slug}`);
     assert.equal(await page.locator('.tool-hero h1').count(), 1, `${slug} should render`);
@@ -583,7 +890,7 @@ await step('mobile layout: home, menu, converter and QR do not overflow', async 
   const mobileErrors = [];
   mobilePage.on('pageerror', (error) => mobileErrors.push(error.message));
   await mobilePage.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-  assert.equal(await mobilePage.locator('.tool-tile').count(), 16);
+  assert.ok((await mobilePage.locator('.tool-tile').count()) >= 17);
   await hasNoOverflow(mobilePage);
   await mobilePage.locator('.mobile-menu-btn').click();
   await mobilePage.locator('#mobile-nav').waitFor();
@@ -594,6 +901,9 @@ await step('mobile layout: home, menu, converter and QR do not overflow', async 
   await hasNoOverflow(mobilePage);
   await mobilePage.goto(`${BASE}/tools/qr-studio`, { waitUntil: 'networkidle' });
   await mobilePage.waitForFunction(() => !document.querySelector('.qr-preview-empty'));
+  await hasNoOverflow(mobilePage);
+  await mobilePage.goto(`${BASE}/tools/color-wheel`, { waitUntil: 'networkidle' });
+  await mobilePage.locator('.wheel-overlay').waitFor();
   await hasNoOverflow(mobilePage);
   assert.deepEqual(mobileErrors, []);
   await mobile.close();

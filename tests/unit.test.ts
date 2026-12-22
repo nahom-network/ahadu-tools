@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { md5 } from '../src/lib/md5';
 import {
   contrastRatio,
+  harmonyColors,
   hexToRgb,
   hslToHex,
   normalizeHex,
@@ -10,9 +11,39 @@ import {
   rgbToHex,
   rgbToHsl,
 } from '../src/lib/color';
+import { buildQrPayload, buildQrSvg, createQrMatrix, escapeWifi } from '../src/lib/qr';
 import { formatBytes, formatLargeCount, sanitizeFilename } from '../src/lib/format';
 import { CATEGORIES, TOOLS, getTool, searchTools } from '../src/data/tools';
 import { WORDLIST, WORDLIST_SIZE } from '../src/data/wordlist';
+import {
+  decodeHtmlEntities,
+  decodeJwt,
+  describeCron,
+  diffLines,
+  diffStats,
+  encodeHtmlEntities,
+  formatSql,
+  jsonToTypeScript,
+  nextCronRuns,
+  parseUnixInput,
+} from '../src/lib/devTools';
+import {
+  convertCurrency,
+  convertUnit,
+  dateDifference,
+  ethiopianCorporateTax,
+  ethiopianEmploymentTax,
+  ethiopianPayroll,
+  exactAge,
+  loanSummary,
+  parseColorInput,
+  percentChange,
+  percentOf,
+  whatPercent,
+} from '../src/lib/calcTools';
+import { buildWifiPayload } from '../src/lib/wifi';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { buildDocx, extractDocxParagraphs, extractPdfText } from '../src/lib/pdfTools';
 
 const encoder = new TextEncoder();
 
@@ -62,6 +93,83 @@ describe('color helpers', () => {
     expect(readableTextColor('#13261F')).toBe('#FFFEF8');
     expect(readableTextColor('#D8F06A')).toBe('#13261F');
   });
+
+  it('builds colour-theory harmonies around a base colour', () => {
+    const hueDistance = (a: number, b: number) => {
+      const diff = Math.abs(a - b) % 360;
+      return Math.min(diff, 360 - diff);
+    };
+    const triadic = harmonyColors('#FF5B2F', 'triadic');
+    expect(triadic).toHaveLength(3);
+    expect(triadic[0].hex).toBe('#FF5B2F');
+    expect(new Set(triadic.map((item) => item.hex)).size).toBe(3);
+    expect(hueDistance(triadic[0].hsl.h, triadic[1].hsl.h)).toBeCloseTo(120, 4);
+    expect(hueDistance(triadic[0].hsl.h, triadic[2].hsl.h)).toBeCloseTo(120, 4);
+
+    const complementary = harmonyColors('#FF5B2F', 'complementary');
+    expect(complementary).toHaveLength(2);
+    expect(hueDistance(complementary[0].hsl.h, complementary[1].hsl.h)).toBeCloseTo(180, 4);
+    expect(harmonyColors('#FF5B2F', 'analogous')).toHaveLength(3);
+    expect(harmonyColors('#FF5B2F', 'split')).toHaveLength(3);
+    expect(harmonyColors('#FF5B2F', 'tetradic')).toHaveLength(4);
+    const mono = harmonyColors('#FF5B2F', 'monochromatic');
+    expect(mono).toHaveLength(4);
+    expect(mono.every((item) => Math.abs(item.hsl.h - mono[1].hsl.h) < 0.001)).toBe(true);
+    expect(mono[0].hsl.l).toBeGreaterThan(mono[3].hsl.l);
+  });
+});
+
+describe('QR helpers', () => {
+  it('escapes Wi-Fi and builds link, Wi-Fi, email, and vCard payloads', () => {
+    expect(escapeWifi('Cafe;Guest:1')).toBe('Cafe\\;Guest\\:1');
+    const fields = {
+      link: ' https://ahadutools.pages.dev ',
+      text: 'Hello',
+      wifiSsid: 'AhaduNet',
+      wifiPassword: 'secret;123',
+      wifiEncryption: 'WPA' as const,
+      wifiHidden: true,
+      emailTo: 'hello@example.com',
+      emailSubject: 'Hello there',
+      emailBody: 'Line one & two',
+      contactName: 'Selam Bekele',
+      contactOrg: 'Ahadu Tools',
+      contactPhone: '+251911234567',
+      contactEmail: 'selam@example.com',
+      contactUrl: 'https://ahadutools.pages.dev',
+    };
+    expect(buildQrPayload('link', fields)).toBe('https://ahadutools.pages.dev');
+    expect(buildQrPayload('wifi', fields)).toBe('WIFI:T:WPA;S:AhaduNet;P:secret\\;123;H:true;;');
+    expect(buildQrPayload('email', fields)).toBe(
+      'mailto:hello@example.com?subject=Hello%20there&body=Line%20one%20%26%20two',
+    );
+    const vcard = buildQrPayload('contact', fields);
+    expect(vcard).toContain('BEGIN:VCARD');
+    expect(vcard).toContain('FN:Selam Bekele');
+    expect(vcard).toContain('ORG:Ahadu Tools');
+    expect(vcard).toContain('TEL;TYPE=CELL:+251911234567');
+    expect(vcard).toContain('END:VCARD');
+  });
+
+  it('renders square, rounded, and dot modules to standalone SVG', () => {
+    const matrix = createQrMatrix('https://ahadutools.pages.dev', 'M');
+    expect(matrix.size).toBeGreaterThanOrEqual(21);
+    for (const style of ['square', 'rounded', 'dots'] as const) {
+      const svg = buildQrSvg(matrix, {
+        fg: '#1E37D6',
+        bg: '#EDF3FF',
+        margin: 4,
+        size: 512,
+        style,
+      });
+      expect(svg).toContain('<svg');
+      expect(svg).toContain('width="512"');
+      expect(svg).toContain('fill="#1E37D6"');
+      expect(svg).toContain('fill="#EDF3FF"');
+      if (style === 'dots') expect(svg).toContain('<circle');
+      if (style === 'rounded') expect(svg).toContain('rx="0.28"');
+    }
+  });
 });
 
 describe('format helpers', () => {
@@ -89,11 +197,11 @@ describe('format helpers', () => {
 });
 
 describe('tool registry', () => {
-  it('has sixteen unique tools across the expected categories', () => {
-    expect(TOOLS).toHaveLength(16);
-    expect(new Set(TOOLS.map((tool) => tool.slug)).size).toBe(16);
+  it('has unique tools across the expected categories', () => {
+    expect(TOOLS.length).toBeGreaterThanOrEqual(44);
+    expect(new Set(TOOLS.map((tool) => tool.slug)).size).toBe(TOOLS.length);
     expect(new Set(TOOLS.map((tool) => tool.category))).toEqual(
-      new Set(['Files', 'Design', 'Text', 'Developer', 'Security', 'Cloud']),
+      new Set(CATEGORIES.filter((category) => category !== 'All')),
     );
     for (const category of CATEGORIES.filter((item) => item !== 'All')) {
       expect(TOOLS.some((tool) => tool.category === category)).toBe(true);
@@ -120,6 +228,10 @@ describe('tool registry', () => {
     expect(bySlug.get('text-to-ascii')?.keywords).toContain('amharic');
     expect(bySlug.get('code-to-image')?.category).toBe('Developer');
     expect(bySlug.get('code-to-image')?.keywords).toContain('carbon');
+    expect(bySlug.get('color-wheel')?.category).toBe('Design');
+    expect(bySlug.get('color-wheel')?.keywords).toContain('color theory');
+    expect(bySlug.get('image-converter')?.keywords).toContain('crop');
+    expect(bySlug.get('qr-studio')?.keywords).toContain('wifi');
   });
 
   it('marks Share Snippet as the only cloud tool', () => {
@@ -136,13 +248,12 @@ describe('tool registry', () => {
       expect.arrayContaining(['password-generator', 'passphrase-forge']),
     );
     expect(searchTools('passphrase').map((tool) => tool.slug)).toEqual(['passphrase-forge']);
-    expect(searchTools('', 'Design').map((tool) => tool.slug)).toEqual([
-      'image-converter',
-      'qr-studio',
-      'color-lab',
-      'image-to-ascii',
-    ]);
-    expect(searchTools('', 'Security').map((tool) => tool.slug)).toEqual(['password-generator', 'passphrase-forge']);
+    expect(searchTools('', 'Design').map((tool) => tool.slug)).toEqual(
+      expect.arrayContaining(['image-converter', 'qr-studio', 'color-lab', 'color-wheel', 'image-to-ascii', 'color-converter']),
+    );
+    expect(searchTools('', 'Security').map((tool) => tool.slug)).toEqual(
+      expect.arrayContaining(['password-generator', 'passphrase-forge', 'hash-generator', 'pdf-password-protector']),
+    );
     expect(searchTools('zzzz-nothing')).toEqual([]);
     expect(getTool('ebook-to-pdf')?.name).toBe('Ebook to PDF');
     expect(getTool('missing')).toBeUndefined();
@@ -157,5 +268,158 @@ describe('EFF wordlist', () => {
     expect(WORDLIST.every((word) => /^[a-z-]+$/.test(word))).toBe(true);
     expect(WORDLIST).toContain('acorn');
     expect(WORDLIST).toContain('zoom');
+  });
+});
+
+describe('developer tool helpers', () => {
+  it('decodes a JWT header and payload', () => {
+    const token =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiQWhhZHUiLCJleHAiOjE5MDAwMDAwMDB9.sig';
+    const decoded = decodeJwt(token);
+    expect(decoded.header).toMatchObject({ alg: 'HS256', typ: 'JWT' });
+    expect(decoded.payload).toMatchObject({ sub: '123', name: 'Ahadu' });
+    expect(() => decodeJwt('not-a-token')).toThrow(/three/);
+  });
+
+  it('formats SQL into readable clauses', () => {
+    const formatted = formatSql('select id, name from users where active = true and age > 18 order by name;');
+    expect(formatted).toMatch(/SELECT/);
+    expect(formatted).toMatch(/FROM/);
+    expect(formatted).toMatch(/WHERE/);
+    expect(formatted).toMatch(/ORDER BY/);
+    expect(formatted.split('\n').length).toBeGreaterThan(4);
+    expect(formatSql("select 'select from' as x from t")).toContain("'select from'");
+  });
+
+  it('parses cron schedules and finds the next runs', () => {
+    expect(describeCron('0 9 * * 1-5')).toMatch(/weekday/i);
+    expect(describeCron('*/5 * * * *')).toMatch(/5 minutes/);
+    const runs = nextCronRuns('0 9 * * 1-5', 5, new Date(2026, 0, 5, 10, 0));
+    expect(runs).toHaveLength(5);
+    expect(runs.every((run) => run.getHours() === 9 && run.getMinutes() === 0)).toBe(true);
+    expect(runs.every((run) => run.getDay() >= 1 && run.getDay() <= 5)).toBe(true);
+    expect(() => describeCron('* * *')).toThrow();
+  });
+
+  it('diffs lines and infers TypeScript interfaces', () => {
+    const rows = diffLines('a\nb\nc', 'a\nx\nc\nd');
+    const stats = diffStats(rows);
+    expect(stats.added).toBe(2);
+    expect(stats.removed).toBe(1);
+    expect(stats.unchanged).toBe(2);
+    const ts = jsonToTypeScript({ id: 1, tags: ['a'], user: { name: 'N', email: null } }, 'Person');
+    expect(ts).toContain('interface Person');
+    expect(ts).toContain('id: number;');
+    expect(ts).toContain('tags: string[];');
+    expect(ts).toContain('email?: unknown | null;');
+  });
+
+  it('encodes and decodes HTML entities', () => {
+    expect(encodeHtmlEntities('<a href="x">& café</a>')).toBe('&lt;a href=&quot;x&quot;&gt;&amp; caf&eacute;'.replace('&eacute;', '&#233;') + '&lt;/a&gt;');
+    expect(encodeHtmlEntities('é', true)).toBe('&#233;');
+    expect(decodeHtmlEntities('&lt;b&gt; &amp; &#233; &#x1F44B;')).toBe('<b> & é 👋');
+  });
+
+  it('parses Unix timestamps in seconds and milliseconds', () => {
+    expect(parseUnixInput('1760000000')?.unit).toBe('s');
+    expect(parseUnixInput('1760000000000')?.unit).toBe('ms');
+    expect(parseUnixInput('abc')).toBeNull();
+  });
+});
+
+describe('calculator helpers', () => {
+  it('handles percentage calculations', () => {
+    expect(percentOf(15, 2400)).toBe(360);
+    expect(whatPercent(45, 180)).toBe(25);
+    expect(percentChange(120, 150)).toBe(25);
+    expect(percentChange(150, 120)).toBe(-20);
+  });
+
+  it('computes loan payments and totals', () => {
+    const loan = loanSummary(100000, 12, 1);
+    expect(loan.months).toBe(12);
+    expect(loan.payment).toBeCloseTo(8884.88, 2);
+    expect(loan.totalInterest).toBeCloseTo(6618.55, 1);
+    expect(loan.schedule.at(-1)?.balance).toBeCloseTo(0, 4);
+    const zero = loanSummary(1200, 0, 1);
+    expect(zero.payment).toBe(100);
+  });
+
+  it('calculates exact age and date differences', () => {
+    const birth = new Date(2000, 0, 15);
+    const asOf = new Date(2026, 2, 20);
+    const age = exactAge(birth, asOf);
+    expect(age?.years).toBe(26);
+    expect(age?.months).toBe(2);
+    expect(age?.days).toBe(5);
+    const diff = dateDifference(new Date(2026, 0, 1), new Date(2026, 0, 15));
+    expect(diff.totalDays).toBe(14);
+    expect(diff.businessDays).toBe(10);
+  });
+
+  it('applies the 2025 Ethiopian PAYE brackets and pension rules', () => {
+    // 10,000 gross, 7% pension = 700; taxable 9,300 -> 300 + 600 + 575 = 1,475
+    const payroll = ethiopianPayroll(10000, 10000);
+    expect(payroll.pensionEmployee).toBeCloseTo(700);
+    expect(payroll.pensionEmployer).toBeCloseTo(1100);
+    expect(payroll.taxable).toBeCloseTo(9300);
+    expect(payroll.tax).toBeCloseTo(1475);
+    expect(payroll.net).toBeCloseTo(7825);
+    expect(ethiopianEmploymentTax(15000).tax).toBeCloseTo(3200);
+    expect(ethiopianEmploymentTax(2000).tax).toBe(0);
+  });
+
+  it('applies the corporate minimum alternative tax floor', () => {
+    const normal = ethiopianCorporateTax(100000, 1000000);
+    expect(normal.tax).toBeCloseTo(30000);
+    expect(normal.usedMinimum).toBe(false);
+    const minimum = ethiopianCorporateTax(1000, 1000000);
+    expect(minimum.minimum).toBeCloseTo(25000);
+    expect(minimum.tax).toBeCloseTo(25000);
+    expect(minimum.usedMinimum).toBe(true);
+  });
+
+  it('converts units and colours', () => {
+    expect(convertUnit('length', 1, 'km', 'm')).toBe(1000);
+    expect(convertUnit('temperature', 100, 'c', 'f')).toBeCloseTo(212);
+    expect(convertUnit('temperature', 32, 'f', 'c')).toBeCloseTo(0);
+    expect(convertUnit('data', 1, 'MB', 'KB')).toBe(1024);
+    const color = parseColorInput('#FF5B2F');
+    expect(color?.rgb).toEqual({ r: 255, g: 91, b: 47 });
+    expect(color?.hex).toBe('#FF5B2F');
+    expect(parseColorInput('rgb(255, 91, 47)')?.hex).toBe('#FF5B2F');
+    expect(parseColorInput('hsl(14, 100%, 59%)')?.hsl.h).toBe(14);
+    expect(parseColorInput('not a colour')).toBeNull();
+  });
+
+  it('converts currencies and builds Wi-Fi QR payloads', () => {
+    expect(convertCurrency(1, 'USD', 'ETB')).toBe(155);
+    expect(convertCurrency(155, 'ETB', 'USD')).toBeCloseTo(1);
+    expect(buildWifiPayload({ ssid: 'Café;Guest', password: 'p:a,s"s', security: 'WPA', hidden: true })).toBe(
+      'WIFI:T:WPA;S:Café\\;Guest;P:p\\:a\\,s\\"s;H:true;;',
+    );
+    expect(buildWifiPayload({ ssid: 'Open', password: '', security: 'nopass', hidden: false })).toBe('WIFI:T:nopass;S:Open;;');
+  });
+});
+
+describe('PDF and Word helpers', () => {
+  it('extracts text from a generated PDF', async () => {
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const page = doc.addPage([400, 300]);
+    page.drawText('Hello Ahadu PDF', { x: 40, y: 220, size: 18, font });
+    page.drawText('Second line', { x: 40, y: 190, size: 12, font });
+    const bytes = await doc.save();
+    const extracted = await extractPdfText(bytes);
+    expect(extracted.pages).toHaveLength(1);
+    expect(extracted.text).toContain('Hello Ahadu PDF');
+    expect(extracted.text).toContain('Second line');
+  });
+
+  it('builds and reads back a DOCX package', async () => {
+    const bytes = await buildDocx([{ text: 'Title', heading: 1 }, { text: 'Body paragraph' }]);
+    const paragraphs = await extractDocxParagraphs(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+    expect(paragraphs[0]).toEqual({ text: 'Title', heading: 1 });
+    expect(paragraphs[1].text).toBe('Body paragraph');
   });
 });

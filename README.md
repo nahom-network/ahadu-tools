@@ -1,26 +1,26 @@
 # Ahadu Tools
 
-**Everyday tools, minus the fuss.** A 16-tool workbench that runs in your browser — anchored by an on-device **Ebook to PDF** converter (MOBI + EPUB), plus ASCII art (English and Amharic), a password generator, file/Base64 conversion, a Carbon-style code-to-image maker, and a suggestion box for what to build next.
+**Everyday tools, minus the fuss.** A 44-tool workbench that runs in your browser — anchored by an on-device **Ebook to PDF** converter (MOBI + EPUB), plus a full PDF workbench, developer codecs and formatters, everyday calculators (including the 2025 Ethiopian tax rules), ASCII art (English and Amharic), a password generator, file/Base64 conversion, a Carbon-style code-to-image maker, and a suggestion box for what to build next.
 
 - **Live site:** <https://ahadutools.pages.dev>
 - **API Worker:** <https://ahadu-tools-api.nahomdereje321.workers.dev> ([health check](https://ahadu-tools-api.nahomdereje321.workers.dev/api/health))
 - **Frontend hosting:** Cloudflare Pages (`ahadutools`, direct upload from `dist/`)
 - **Backend:** Cloudflare Worker (`ahadu-tools-api`) + Workers KV (`SNIPPETS`)
 
-> Free to use, no account, no cookies, no analytics. **15 of the 16 tools** keep your files and text in the tab. **Share Snippet** is the one shelf tool that uses the cloud, and the **suggestion box** also posts to the same Worker — both are clearly labelled.
+> Free to use, no account, no cookies, no analytics. **43 of the 44 tools** keep your files and text in the tab. **Share Snippet** is the one shelf tool that uses the cloud, and the **suggestion box** also posts to the same Worker — both are clearly labelled.
 
 ---
 
-## The toolbox (16 tools)
+## The toolbox (44 tools)
 
 | Tool | Category | Where it runs | What it does |
 | --- | --- | --- | --- |
 | **Ebook to PDF** | Files | On-device (WASM + local unzip) | Unpacks DRM-free MOBI/PRC/AZW via a Rust/WebAssembly core or EPUB 2/3 via JSZip, then typesets a real PDF with cover, chapters, images, headers, and page numbers. |
 | **Merge PDFs** | Files | On-device | Reorder and combine PDFs with pdf-lib; pages are copied, not rasterised. |
-| **Image Converter** | Design | On-device | Resize and convert PNG/JPEG/WebP and more using Canvas. |
+| **Image Converter** | Design | On-device | Interactive crop (drag handles + aspect presets), resize, and convert PNG/JPEG/WebP and more using Canvas. |
 | **Password Generator** | Security | On-device | Cryptographically random passwords with length, character-type, and look-alike controls plus real entropy and a 5-step strength meter. |
 | **File & Base64** | Developer | On-device | Encode any file (≤25 MB) as raw Base64 or a `data:` URL, and decode Base64/data URLs back into downloadable files with type sniffing and previews. |
-| **QR Studio** | Design | On-device | Live QR preview with colours, error correction, quiet zone, PNG + SVG export. |
+| **QR Studio** | Design | On-device | Design QR codes for links, text, Wi-Fi, email, or vCards with colour templates, square/rounded/dot modules, an optional centre logo, error correction, quiet zone, and PNG + SVG export. |
 | **Color Lab** | Design | On-device | Five-colour palette, tint/shade ramp, and copy-ready CSS from one base colour. |
 | **Image to ASCII** | Design | On-device | Turn a photo into text art — classic/detailed ramps, shade blocks, minimal, or high-detail Braille dots. |
 | **Text to ASCII** | Text | On-device | Banner-style text art in solid blocks, Braille, shade characters, or pure 7-bit `#` ASCII. **Amharic / Ge’ez works** through bundled Noto Sans Ethiopic. |
@@ -31,6 +31,34 @@
 | **Base64 & URL** | Developer | On-device | UTF-8-safe text Base64 encode/decode (standard or URL-safe) and a tracking-parameter URL cleaner. |
 | **File Checksum** | Developer | On-device | MD5, SHA-1, SHA-256, and SHA-512 for text or files (Web Crypto + local JS MD5). |
 | **Passphrase Forge** | Security | On-device | EFF Short Wordlist passphrases from `crypto.getRandomValues` with entropy and strength meters. |
+| **Color Wheel** | Design | On-device | Interactive colour wheel with complementary, analogous, triadic, split-complementary, tetradic, and monochromatic harmonies, contrast badges, and CSS export. |
+| **JWT Decoder** | Developer | On-device | Decode JWT headers/payloads from Base64URL, inspect `iat`/`nbf`/`exp` time claims, and copy JSON. |
+| **Regex Tester** | Developer | On-device | Live pattern matching with `g`/`i`/`m`/`s` flags, highlighted matches, capture groups, and replacement previews. |
+| **YAML ↔ JSON** | Developer | On-device | Convert YAML to JSON and back with the `yaml` library, inline errors, copy, and .json/.yaml downloads. |
+| **SQL Formatter** | Developer | On-device | Uppercase keywords, line up major clauses, and indent conditions while preserving quoted strings and comments. |
+| **Cron Expression Generator** | Developer | On-device | Explain five-field cron expressions in plain English, show the next five local run times, and offer ready-made recipes. |
+| **Diff Checker** | Text | On-device | Line-by-line LCS diff with side-by-side line numbers, add/remove highlighting, stats, and copyable diff. |
+| **HTML Entity Encoder** | Developer | On-device | Encode/decode named and numeric HTML entities, with an optional numeric-only output. |
+| **Unix Timestamp Converter** | Developer | On-device | Seconds/milliseconds auto-detection, ISO/UTC/local date output, relative labels, live clock, and date → timestamp. |
+| **Hash Generator** | Security | On-device | MD5, SHA-1, SHA-256, SHA-384, and SHA-512 for text or files using Web Crypto plus a local MD5 implementation. |
+| **Color Converter** | Design | On-device | HEX, RGB, HSL, HSV, CMYK, and CSS conversion with live preview and tint/shade strip. |
+| **JSON to TypeScript** | Developer | On-device | Infer nested interfaces and type aliases from JSON samples, with nullable-field option and `.ts` download. |
+| **QR Code Reader** | Design | On-device | Decode QR codes from uploaded images or screenshots locally with `jsQR`; copy text or open links. |
+| **WiFi QR Generator** | Design | On-device | Build escaped `WIFI:` QR payloads for WPA/WEP/open/hidden networks and download PNG or SVG. |
+| **Age Calculator** | Everyday | On-device | Exact age in years/months/days plus totals and next-birthday countdown. |
+| **Percentage Calculator** | Everyday | On-device | X% of Y, X is what % of Y, and percentage change — all live side by side. |
+| **Loan Calculator** | Everyday | On-device | Monthly payment, total interest, and full amortisation schedule for reducing-balance loans. |
+| **Date Calculator** | Everyday | On-device | Date difference in calendar units and weekdays, plus add/subtract years, months, weeks, and days. |
+| **Currency Converter** | Everyday | On-device | 21 currencies with bundled offline reference rates and an editable rate override. |
+| **Unit Converter** | Everyday | On-device | Length, weight, temperature, area, volume, speed, time, and digital-data conversions with an all-units table. |
+| **Invoice Generator** | Everyday | On-device | Line items, discount, tax, currency, live preview, and a typeset downloadable PDF invoice via jsPDF. |
+| **Ethiopian Tax Calculator** | Everyday | On-device | 2025 amended PAYE brackets, 7%/11% pension, 30% corporate tax with 2.5% minimum floor, 15% VAT, and 15% capital gains/dividend tax in ETB. |
+| **PDF Compressor** | Files | On-device | Re-pack PDFs with compressed object streams and optional metadata stripping; shows before/after sizes. |
+| **PDF to Word** | Files | On-device | Extract selectable PDF text (including ToUnicode CMaps) and build an editable `.docx` locally with JSZip. |
+| **Word to PDF** | Files | On-device | Read `.docx`/`.txt`/`.md` and typeset an A4 PDF with bold headings and page numbers via jsPDF. |
+| **PDF Password Protector** | Security | On-device | AES-encrypt PDFs with user/owner passwords and printing, copying, editing, annotation, and form permissions. |
+| **PDF Page Organizer** | Files | On-device | Visual page cards to reorder, rotate, duplicate, and delete pages before rebuilding with pdf-lib. |
+| **PDF Form Filler** | Files | On-device | Detect AcroForm text fields, checkboxes, dropdowns, and radios; fill and save interactive or flattened PDFs. |
 
 Also on the site: a searchable shelf with category filters, a `Ctrl/⌘ + K` command palette, and the **suggestion box** at `/#suggest` for proposing the next tool.
 
@@ -78,6 +106,9 @@ Automated tests confirm 70+ page PDFs for *Alice in Wonderland* (plain and illus
 
 - **Password Generator** uses rejection-sampled `crypto.getRandomValues`, guarantees at least one character from every enabled set, shuffles with Fisher–Yates, and reports entropy against the real pool size. It is separate from **Passphrase Forge** (memorable word phrases).
 - **File & Base64** streams file bytes through chunked `btoa`/`atob`, detects types from magic bytes (PNG, JPEG, GIF, WebP, PDF, ZIP, text, etc.), and previews decoded images/text before download.
+- **Image Converter** adds interactive cropping on top of format conversion: drag the crop box or corner handles, pick Free / 1:1 / 4:3 / 3:2 / 16:9 / 3:4 / 9:16 / Original, reset, then crop-and-resize through the Canvas encoder. Both the live preview and exported files honour the crop before optional max-width scaling.
+- **QR Studio** moves beyond plain black-and-white codes: pick Link, Text, Wi-Fi, Email, or Contact content (with proper `WIFI:` escaping and vCard output), apply colour templates, choose square, rounded, or dot modules, embed a centre logo (auto-switching to H error correction), and export a matching PNG or standalone SVG from the same matrix.
+- **Color Wheel** is an interactive canvas wheel at the chosen lightness, with click/drag picking, keyboard nudges, and harmony markers plotted around the wheel. Complementary, analogous, triadic, split-complementary, tetradic, and monochromatic modes list clickable swatches with WCAG contrast badges and copy-ready CSS custom properties.
 - **Text to ASCII** renders text to a Canvas using **Bricolage Grotesque** plus bundled **Noto Sans Ethiopic**, samples the pixels, and converts them into blocks, Braille dots, shade ramps, or 7-bit `#` ASCII. Amharic phrases such as `ሰላም ዓለም` and `ኢትዮጵያ` are first-class examples; the fonts are also in the global fallback stack so Amharic renders throughout the UI.
 - **Image to ASCII** samples images on a Canvas at character resolution, with an aspect-corrected grid, 0.5 alpha white backdrop, optional inversion, and five styles including 2×4-dot Braille.
 - **Code to Image** uses `prism-react-renderer` for syntax highlighting and `html-to-image` for PNG capture. The preview scales via CSS transform to fit small screens while the export node stays at its full 880 px layout (1760 px at 2×).
@@ -98,8 +129,11 @@ Automated tests confirm 70+ page PDFs for *Alice in Wonderland* (plain and illus
 │    │     • File & Base64 (File API + Blob)                        │
 │    │     • Image to ASCII / Text to ASCII (Canvas + bundled fonts)│
 │    │     • Code to Image (prism-react-renderer + html-to-image)   │
-│    │     • Merge PDFs, QR, Image Converter, Color Lab, Markdown,  │
-│    │       Text Tidy, Base64 & URL, File Checksum, Passphrase     │
+│    │     • Image Converter (crop + resize + Canvas conversion)    │
+│    │     • Color Wheel (canvas wheel + color-theory harmonies)    │
+│    │     • QR Studio (custom matrix renderer + logo + PNG/SVG)    │
+│    │     • Merge PDFs, Color Lab, Markdown, Text Tidy, Base64 &   │
+│    │       URL, File Checksum, Passphrase Forge, and 27 more      │
 │    └── Ebook to PDF workbench                                     │
 │          ├── MOBI → Web Worker + mobi_core.wasm (Rust)            │
 │          ├── EPUB → JSZip + XHTML/image extraction               │
@@ -144,7 +178,7 @@ Automated tests confirm 70+ page PDFs for *Alice in Wonderland* (plain and illus
 ├── src/
 │   ├── components/             Header, footer, palette, dropzone, converters, SuggestionBox
 │   ├── context/                Toast + command-palette providers
-│   ├── data/tools.ts           Registry for all 16 tools
+│   ├── data/tools.ts           Registry for all 44 tools
 │   ├── data/wordlist.ts        EFF Short Wordlist 1 (1,296 words)
 │   ├── lib/
 │   │   ├── mobiPdf.ts          In-browser PDF layout/typography engine
@@ -153,7 +187,7 @@ Automated tests confirm 70+ page PDFs for *Alice in Wonderland* (plain and illus
 │   │   ├── api.ts              Typed Worker client (snippets, suggestions, stats)
 │   │   ├── md5.ts, color.ts, format.ts
 │   ├── pages/                  Home, Tool, Snippet (/s/:id), 404
-│   ├── tools/                  Sixteen lazy-loaded tool components
+│   ├── tools/                  Lazy-loaded tool components
 │   ├── workers/mobi.worker.ts  Module worker that runs the WASM core
 │   ├── styles/                 base, site, home, tool, tools, converter
 │   └── assets/fonts/           Spectral TTFs + OFL licence
@@ -223,10 +257,10 @@ cd wasm/mobi_core && cargo test
 
 ```bash
 pnpm typecheck      # app + backend TypeScript
-pnpm test           # 15 unit tests + 10 Worker tests (in-memory KV)
+pnpm test           # 33 unit tests + 10 Worker tests (in-memory KV)
 pnpm build
 pnpm preview &      # serves dist/ on :4173
-pnpm test:e2e       # 29 checks against http://localhost:4173
+pnpm test:e2e       # end-to-end checks against http://localhost:4173
 ```
 
 The end-to-end suite uses `playwright-core` with the system Chromium. Override with `BASE_URL` and `CHROMIUM_PATH`:
@@ -235,17 +269,20 @@ The end-to-end suite uses `playwright-core` with the system Chromium. Override w
 BASE_URL=https://ahadutools.pages.dev CHROMIUM_PATH=/usr/bin/chromium pnpm test:e2e
 ```
 
-The 29 checks cover:
+The end-to-end checks cover:
 
-- Home, shelf search/filter, command palette, 404, mobile menu and no-overflow at 390 px; all 16 tool routes render without horizontal overflow.
+- Home, shelf search/filter, command palette, 404, mobile menu and no-overflow at 390 px; all 44 tool routes render without horizontal overflow.
 - Password Generator length, presets, entropy, character-type guarantees, and the empty-selection guard.
 - File & Base64 PNG encode, data-URL toggle, byte-for-byte round-trip decode, and download equality with the original file.
+- Image Converter resize/format conversion plus interactive crop: handle dragging changes the region, 1:1 produces a 400 × 400 PNG verified from the file header, and reset/convert flows keep working.
+- QR Studio preview sizing, PNG/SVG exports, colour templates, dot modules, Wi-Fi payload escaping, vCard output, centre logo export, and automatic H error correction.
+- Color Wheel harmony counts across modes, wheel click picking, clicking a companion swatch to rotate the base, CSS custom-property export, and mobile width.
 - Image to ASCII classic + Braille rendering and `.txt` download; Text to ASCII Latin default, Amharic `ሰላም ዓለም` rendering with Noto Sans Ethiopic loaded, pure `#` Classic ASCII mode, and Braille mode.
 - Code to Image syntax preview, line numbers, theme switch, and a 2× PNG export (verified as 1760 px wide via the PNG header).
 - Suggestion box short-idea guard, live POST through the Worker, success state, and reset for another idea.
 - Share Snippet live Worker/KV round-trip and unknown-snippet 404 state.
 - Ebook to PDF: MOBI via WebAssembly, EPUB 2 plain, EPUB with inline images, and a crafted SVG/nested-path EPUB (3 pages, remote image skipped); a non-book file is rejected cleanly.
-- All remaining on-device tools: PDF merge, image resize/convert, QR PNG/SVG, colour palette CSS, Markdown sanitisation + exports, Base64/URL codec, checksums, Text Tidy, Passphrase Forge.
+- All remaining on-device tools: PDF merge, colour palette CSS, Markdown sanitisation + exports, Base64/URL codec, checksums, Text Tidy, Passphrase Forge, and the rest of the 44-tool shelf.
 - Zero browser console or runtime errors (only the deliberate unknown-snippet 404 response is filtered).
 
 > The e2e run creates a few snippets (7-day expiry) and one suggestion (180-day expiry) in production Workers KV, and saves downloaded artifacts under `test-results/` (git-ignored).
@@ -404,6 +441,9 @@ Errors use `{ "ok": false, "error": "…" }` with `400` (validation), `403` (ori
 - **Book size:** up to 100 MB per book. Total embedded image bytes are capped around 32 MB; extra-large images are skipped with a visible note.
 - **EPUB extras:** remote images are deliberately not fetched; audio/video are not embedded in the PDF; JavaScript in EPUB XHTML is stripped. SVG images are rasterised to PNG (up to 1400 px on the long edge, capped at 3×).
 - **PDF typography:** the layout engine is built for reflowable books. Complex fixed-layout EPUBs, comics, and heavily styled tables are rendered in a simplified reading layout rather than pixel-perfectly.
+- **Image Converter:** crop presets include Free, 1:1, 4:3, 3:2, 16:9, 3:4, 9:16, and Original; cropping happens in source pixels before the optional max-width resize. Handles keep a small minimum crop so the region always stays valid.
+- **QR Studio:** payload up to 1,200 characters; badges support square, rounded, and dot module styles plus 512–2048 px PNG or scalable SVG. Centre logos are capped at 2 MB and automatically switch error correction to H (30% recovery); keep the quiet zone at 2–4 modules and keep strong foreground/background contrast for reliable scanning.
+- **Color Wheel:** hue/saturation wheel rendered locally at the current lightness; harmonies are computed from HSL offsets around the base. Contrast badges use WCAG contrast ratios against light and dark text colours; CSS export lists the base plus companion tokens.
 - **Code to Image:** up to 8,000 characters per snippet; exports are 880 px wide layout at 2× (1760 px PNG). Syntax languages are those bundled with `prism-react-renderer` (JavaScript, TypeScript, JSX, TSX, Python, JSON, HTML, CSS, Bash, SQL, Go, YAML, Markdown, C, C++).
 - **ASCII tools:** Text to ASCII accepts up to 120 characters and wraps lines around 16 characters. Amharic/Ge’ez, Latin, and other scripts render through the bundled fonts; complex scripts outside those fonts fall back to the browser’s system fonts. Image to ASCII accepts images up to 30 MB.
 - **File & Base64:** files up to 25 MB; decoded data is sniffed from magic bytes, but exotic formats may download as `.bin` with `application/octet-stream` unless a `data:` MIME type is supplied.
@@ -428,4 +468,4 @@ Errors use `{ "ok": false, "error": "…" }` with `400` (validation), `403` (ori
 - **EFF Short Wordlist 1**: © Electronic Frontier Foundation, CC BY 3.0 US (`src/data/WORDLIST-NOTICE.md`).
 - UI fonts via Fontsource: Bricolage Grotesque, Public Sans, Noto Sans Ethiopic, IBM Plex Mono (SIL OFL 1.1).
 - Test books from Project Gutenberg (#11 and #19033, public domain in the USA) — see `tests/fixtures/README.md`.
-- Built with React, Vite, jsPDF, pdf-lib, JSZip, QRCode, marked, DOMPurify, Lucide icons, `prism-react-renderer`, and `html-to-image`.
+- Built with React, Vite, jsPDF, pdf-lib, pdf-lib-plus-encrypt, JSZip, QRCode, jsQR, YAML, marked, DOMPurify, Lucide icons, `prism-react-renderer`, and `html-to-image`.
