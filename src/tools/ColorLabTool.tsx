@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Check, Copy, Shuffle, Sparkles } from 'lucide-react';
 import { CopyButton } from '../components/CopyButton';
 import { useToast } from '../context/ToastContext';
@@ -67,11 +68,21 @@ function randomHex(): string {
 
 export default function ColorLabTool() {
   const { notify } = useToast();
-  const [base, setBase] = useState('#FF5B2F');
-  const [baseText, setBaseText] = useState('#FF5B2F');
+  const [searchParams] = useSearchParams();
+  const paramColor = searchParams.get('color');
+  const startingHex = normalizeHex(paramColor ?? '') ?? '#FF5B2F';
+  const [base, setBase] = useState(startingHex);
+  const [baseText, setBaseText] = useState(startingHex);
   const [copiedSwatch, setCopiedSwatch] = useState<string | null>(null);
 
   const palette = useMemo(() => buildPalette(base), [base]);
+
+  useEffect(() => {
+    const fromCamera = normalizeHex(paramColor ?? '');
+    if (!fromCamera) return;
+    setBase(fromCamera);
+    setBaseText(fromCamera);
+  }, [paramColor]);
 
   function applyBase(hex: string) {
     setBase(hex);

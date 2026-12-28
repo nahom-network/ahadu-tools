@@ -502,6 +502,24 @@ export const TOOLS: ToolMeta[] = [
     ],
   },
   {
+    slug: 'color-camera',
+    name: 'Color Camera',
+    category: 'Design',
+    tagline: 'Turn your camera into a live colour picker — point, tap, copy.',
+    description:
+      'Aim your phone or webcam at an object and read its colour live. Tap the preview to sample, freeze the frame for a precise pick, or upload a photo. Copy HEX, RGB, HSL, HSV, CMYK, and CSS values, save swatches, and send the colour straight to the other colour tools.',
+    color: 'berry',
+    badge: 'On-device · Live camera',
+    keywords: ['camera', 'color picker', 'colour picker', 'eyedropper', 'live', 'scan', 'hex', 'rgb', 'hsl', 'cmyk', 'swatch', 'palette', 'photo'],
+    shelfLabel: 'Design',
+    goodToKnow: [
+      'Point your phone or webcam at an object and tap or drag the preview to move the target. The centre target also samples live as the scene changes.',
+      'Freeze the frame for pixel-precise picking, switch between front and back cameras, use the torch where supported, or upload a photo when no camera is available.',
+      'Choose a 1 px point or a 5×5 / 15×15 average to smooth out sensor noise, then copy HEX, RGB, HSL, HSV, CMYK, or CSS in one click.',
+      'Save up to 12 swatches for a palette and hand the current colour straight to Color Converter, Color Lab, or Color Wheel. Frames and photos never leave the tab.',
+    ],
+  },
+  {
     slug: 'json-to-typescript',
     name: 'JSON to TypeScript',
     category: 'Developer',

@@ -12,7 +12,7 @@ const SAMPLE_LEFT = `Ahadu Tools release notes
 const SAMPLE_RIGHT = `Ahadu Tools release notes
 - Added Ebook to PDF converter
 - Added QR Studio, Color Lab, and Markdown Studio
-- 43 tools on the shelf
+- 45 tools on the shelf
 - Runs in the browser
 - New PDF workbench tools`;
 

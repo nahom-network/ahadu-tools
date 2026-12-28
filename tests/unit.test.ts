@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { md5 } from '../src/lib/md5';
 import {
+  averageRgbPatch,
   contrastRatio,
   harmonyColors,
   hexToRgb,
@@ -92,6 +93,19 @@ describe('color helpers', () => {
     expect(relativeLuminance('#FFFFFF')).toBeCloseTo(1, 5);
     expect(readableTextColor('#13261F')).toBe('#FFFEF8');
     expect(readableTextColor('#D8F06A')).toBe('#13261F');
+  });
+
+  it('averages sampled pixel patches and clamps at image edges', () => {
+    const pixels = new Uint8ClampedArray([
+      255, 0, 0, 255,
+      0, 255, 0, 255,
+      0, 0, 255, 255,
+    ]);
+    expect(averageRgbPatch(pixels, 3, 1, 0, 0, 1)).toEqual({ r: 255, g: 0, b: 0 });
+    expect(averageRgbPatch(pixels, 3, 1, 1, 0, 3)).toEqual({ r: 85, g: 85, b: 85 });
+    expect(averageRgbPatch(pixels, 3, 1, 2, 0, 5)).toEqual({ r: 85, g: 85, b: 85 });
+    expect(averageRgbPatch(pixels, 3, 1, -5, -5, 1)).toEqual({ r: 255, g: 0, b: 0 });
+    expect(averageRgbPatch(new Uint8ClampedArray(0), 0, 0, 0, 0, 1)).toBeNull();
   });
 
   it('builds colour-theory harmonies around a base colour', () => {
@@ -230,6 +244,9 @@ describe('tool registry', () => {
     expect(bySlug.get('code-to-image')?.keywords).toContain('carbon');
     expect(bySlug.get('color-wheel')?.category).toBe('Design');
     expect(bySlug.get('color-wheel')?.keywords).toContain('color theory');
+    expect(bySlug.get('color-camera')?.category).toBe('Design');
+    expect(bySlug.get('color-camera')?.keywords).toContain('camera');
+    expect(bySlug.get('color-camera')?.badge).toMatch(/On-device/);
     expect(bySlug.get('image-converter')?.keywords).toContain('crop');
     expect(bySlug.get('qr-studio')?.keywords).toContain('wifi');
   });
@@ -249,8 +266,9 @@ describe('tool registry', () => {
     );
     expect(searchTools('passphrase').map((tool) => tool.slug)).toEqual(['passphrase-forge']);
     expect(searchTools('', 'Design').map((tool) => tool.slug)).toEqual(
-      expect.arrayContaining(['image-converter', 'qr-studio', 'color-lab', 'color-wheel', 'image-to-ascii', 'color-converter']),
+      expect.arrayContaining(['image-converter', 'qr-studio', 'color-lab', 'color-wheel', 'color-camera', 'image-to-ascii', 'color-converter']),
     );
+    expect(searchTools('camera colour').map((tool) => tool.slug)).toContain('color-camera');
     expect(searchTools('', 'Security').map((tool) => tool.slug)).toEqual(
       expect.arrayContaining(['password-generator', 'passphrase-forge', 'hash-generator', 'pdf-password-protector']),
     );

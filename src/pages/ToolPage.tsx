@@ -36,6 +36,7 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
   'unix-timestamp-converter': lazy(() => import('../tools/TimestampTool')),
   'hash-generator': lazy(() => import('../tools/HashGeneratorTool')),
   'color-converter': lazy(() => import('../tools/ColorConverterTool')),
+  'color-camera': lazy(() => import('../tools/ColorCameraTool')),
   'json-to-typescript': lazy(() => import('../tools/JsonToTsTool')),
   'qr-code-reader': lazy(() => import('../tools/QrReaderTool')),
   'wifi-qr-generator': lazy(() => import('../tools/WifiQrTool')),

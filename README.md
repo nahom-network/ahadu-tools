@@ -1,17 +1,17 @@
 # Ahadu Tools
 
-**Everyday tools, minus the fuss.** A 44-tool workbench that runs in your browser — anchored by an on-device **Ebook to PDF** converter (MOBI + EPUB), plus a full PDF workbench, developer codecs and formatters, everyday calculators (including the 2025 Ethiopian tax rules), ASCII art (English and Amharic), a password generator, file/Base64 conversion, a Carbon-style code-to-image maker, and a suggestion box for what to build next.
+**Everyday tools, minus the fuss.** A 45-tool workbench that runs in your browser — anchored by an on-device **Ebook to PDF** converter (MOBI + EPUB), plus a full PDF workbench, developer codecs and formatters, everyday calculators (including the 2025 Ethiopian tax rules), ASCII art (English and Amharic), a live camera colour picker, a password generator, file/Base64 conversion, a Carbon-style code-to-image maker, and a suggestion box for what to build next.
 
 - **Live site:** <https://ahadutools.pages.dev>
 - **API Worker:** <https://ahadu-tools-api.nahomdereje321.workers.dev> ([health check](https://ahadu-tools-api.nahomdereje321.workers.dev/api/health))
 - **Frontend hosting:** Cloudflare Pages (`ahadutools`, direct upload from `dist/`)
 - **Backend:** Cloudflare Worker (`ahadu-tools-api`) + Workers KV (`SNIPPETS`)
 
-> Free to use, no account, no cookies, no analytics. **43 of the 44 tools** keep your files and text in the tab. **Share Snippet** is the one shelf tool that uses the cloud, and the **suggestion box** also posts to the same Worker — both are clearly labelled. The whole app is also an **installable offline PWA**: a service worker precaches every tool, and IndexedDB stores drafts, cached snippets, and actions queued while offline until they can sync.
+> Free to use, no account, no cookies, no analytics. **44 of the 45 tools** keep your files, camera frames, and text in the tab. **Share Snippet** is the one shelf tool that uses the cloud, and the **suggestion box** also posts to the same Worker — both are clearly labelled. The whole app is also an **installable offline PWA**: a service worker precaches every tool, and IndexedDB stores drafts, saved swatches, cached snippets, and actions queued while offline until they can sync.
 
 ---
 
-## The toolbox (44 tools)
+## The toolbox (45 tools)
 
 | Tool | Category | Where it runs | What it does |
 | --- | --- | --- | --- |
@@ -42,6 +42,7 @@
 | **Unix Timestamp Converter** | Developer | On-device | Seconds/milliseconds auto-detection, ISO/UTC/local date output, relative labels, live clock, and date → timestamp. |
 | **Hash Generator** | Security | On-device | MD5, SHA-1, SHA-256, SHA-384, and SHA-512 for text or files using Web Crypto plus a local MD5 implementation. |
 | **Color Converter** | Design | On-device | HEX, RGB, HSL, HSV, CMYK, and CSS conversion with live preview and tint/shade strip. |
+| **Color Camera** | Design | On-device | Use a phone or webcam as a live colour picker: tap/drag sampling, freeze-frame precision, front/back flip, torch where supported, photo upload fallback, averaged patches, copy-ready HEX/RGB/HSL/HSV/CMYK/CSS, saved swatches, and one-click handoff to Color Converter, Color Lab, and Color Wheel. |
 | **JSON to TypeScript** | Developer | On-device | Infer nested interfaces and type aliases from JSON samples, with nullable-field option and `.ts` download. |
 | **QR Code Reader** | Design | On-device | Decode QR codes from uploaded images, screenshots, or a live camera feed locally with `jsQR`; copy text or open links. |
 | **WiFi QR Generator** | Design | On-device | Build escaped `WIFI:` QR payloads for WPA/WEP/open/hidden networks and download PNG or SVG. |
@@ -109,6 +110,7 @@ Automated tests confirm 70+ page PDFs for *Alice in Wonderland* (plain and illus
 - **Image Converter** adds interactive cropping on top of format conversion: drag the crop box or corner handles, pick Free / 1:1 / 4:3 / 3:2 / 16:9 / 3:4 / 9:16 / Original, reset, then crop-and-resize through the Canvas encoder. Both the live preview and exported files honour the crop before optional max-width scaling.
 - **QR Studio** moves beyond plain black-and-white codes: pick Link, Text, Wi-Fi, Email, or Contact content (with proper `WIFI:` escaping and vCard output), apply colour templates, choose square, rounded, or dot modules, embed a centre logo (auto-switching to H error correction), and export a matching PNG or standalone SVG from the same matrix.
 - **Color Wheel** is an interactive canvas wheel at the chosen lightness, with click/drag picking, keyboard nudges, and harmony markers plotted around the wheel. Complementary, analogous, triadic, split-complementary, tetradic, and monochromatic modes list clickable swatches with WCAG contrast badges and copy-ready CSS custom properties.
+- **Color Camera** turns a phone or webcam into a live eyedropper. Frames are drawn to a local Canvas and sampled at a movable target with 1 px, 5×5, or 15×15 averaging; users can freeze the frame for a precise pick, flip cameras, use the torch where the device supports it, or drop/upload a photo when no camera is available. Sampled colours convert to HEX, RGB, HSL, HSV, CMYK, and CSS, save to an IndexedDB-backed swatch strip (up to 12 colours with CSS export), and pass via `?color=` straight into Color Converter, Color Lab, or Color Wheel.
 - **Text to ASCII** renders text to a Canvas using **Bricolage Grotesque** plus bundled **Noto Sans Ethiopic**, samples the pixels, and converts them into blocks, Braille dots, shade ramps, or 7-bit `#` ASCII. Amharic phrases such as `ሰላም ዓለም` and `ኢትዮጵያ` are first-class examples; the fonts are also in the global fallback stack so Amharic renders throughout the UI.
 - **Image to ASCII** samples images on a Canvas at character resolution, with an aspect-corrected grid, 0.5 alpha white backdrop, optional inversion, and five styles including 2×4-dot Braille.
 - **Code to Image** uses `prism-react-renderer` for syntax highlighting and `html-to-image` for PNG capture. The preview scales via CSS transform to fit small screens while the export node stays at its full 880 px layout (1760 px at 2×).
@@ -131,9 +133,10 @@ Automated tests confirm 70+ page PDFs for *Alice in Wonderland* (plain and illus
 │    │     • Code to Image (prism-react-renderer + html-to-image)   │
 │    │     • Image Converter (crop + resize + Canvas conversion)    │
 │    │     • Color Wheel (canvas wheel + color-theory harmonies)    │
+│    │     • Color Camera (live video/photo Canvas colour picker)   │
 │    │     • QR Studio (custom matrix renderer + logo + PNG/SVG)    │
 │    │     • Merge PDFs, Color Lab, Markdown, Text Tidy, Base64 &   │
-│    │       URL, File Checksum, Passphrase Forge, and 27 more      │
+│    │       URL, File Checksum, Passphrase Forge, and more         │
 │    └── Ebook to PDF workbench                                     │
 │          ├── MOBI → Web Worker + mobi_core.wasm (Rust)            │
 │          ├── EPUB → JSZip + XHTML/image extraction               │
@@ -168,10 +171,10 @@ Automated tests confirm 70+ page PDFs for *Alice in Wonderland* (plain and illus
 
 - **Installable:** `public/manifest.webmanifest` declares standalone display, theme/background colours, 192/512 PNG icons plus maskable variants, app shortcuts, and an Apple touch icon. The header exposes an **Install app** button when the browser offers `beforeinstallprompt`.
 - **Service worker:** `pwa/sw.js` is rendered by a small Vite plugin into `dist/sw.js` with a hashed build ID and a generated precache manifest covering the HTML shell, every lazy tool chunk, CSS, fonts, WASM, icons, samples, and the offline fallback. Navigation is network-first with an offline shell fallback; immutable assets are cache-first; unversioned files use stale-while-revalidate. Old caches are removed on activation.
-- **IndexedDB (`ahadu-tools`):** four object stores — `drafts` (per-tool input drafts such as Markdown Studio, Text Tidy, Share Snippet, Text to ASCII, Code to Image, and suggestions), `snippets` (cloud and local offline snippets so `/s/:id` still works offline), `outbox` (snippets/suggestions queued while offline), and `meta` (cached API stats plus pinned/favorite tool preferences). Queued items flush automatically when the browser returns online, and the PWA banner shows offline/pending state.
+- **IndexedDB (`ahadu-tools`):** four object stores — `drafts` (per-tool input drafts and saved swatches such as Markdown Studio, Text Tidy, Share Snippet, Text to ASCII, Code to Image, Color Camera, and suggestions), `snippets` (cloud and local offline snippets so `/s/:id` still works offline), `outbox` (snippets/suggestions queued while offline), and `meta` (cached API stats plus pinned/favorite tool preferences). Queued items flush automatically when the browser returns online, and the PWA banner shows offline/pending state.
 - **Pinned tools:** pin or unpin any tool from its shelf card or tool page. Pinned tools are stored in IndexedDB, shown in a **Pinned tools** section first on the shelf, sorted first in the command palette, and stay available offline.
 - **Offline cloud tools:** Share Snippet creates a local `/s/local-…` link backed by IndexedDB when offline and publishes it once connectivity returns; suggestions are queued the same way.
-- **Camera QR scanning:** QR Code Reader can decode uploaded images or a live camera stream locally with `jsQR`. The camera is released immediately after a successful decode, with clear errors for denied permissions or missing devices. `_headers` allows `camera=(self)` for this origin only.
+- **Camera tools:** QR Code Reader decodes uploaded images or a live camera stream locally with `jsQR` and releases the camera immediately after a successful decode. Color Camera samples live video, frozen frames, or uploaded photos entirely in a local Canvas, with front/back flip, torch where supported, clear permission/device error messages, and camera cleanup on stop or unmount. `_headers` allows `camera=(self)` for this origin only; frames and photos are never uploaded.
 
 ### Project layout
 
@@ -192,7 +195,7 @@ Automated tests confirm 70+ page PDFs for *Alice in Wonderland* (plain and illus
 ├── src/
 │   ├── components/             Header, footer, palette, dropzone, converters, SuggestionBox, PwaManager
 │   ├── context/                Toast + command-palette providers
-│   ├── data/tools.ts           Registry for all 44 tools
+│   ├── data/tools.ts           Registry for all 45 tools
 │   ├── data/wordlist.ts        EFF Short Wordlist 1 (1,296 words)
 │   ├── hooks/                  useDraftState (IndexedDB drafts), useOnlineStatus
 │   ├── lib/
@@ -277,7 +280,7 @@ cd wasm/mobi_core && cargo test
 
 ```bash
 pnpm typecheck      # app + backend TypeScript
-pnpm test           # 33 unit tests + 10 Worker tests (in-memory KV)
+pnpm test           # unit tests + 10 Worker tests (in-memory KV)
 pnpm build
 pnpm preview &      # serves dist/ on :4173
 pnpm test:e2e       # end-to-end checks against http://localhost:4173
@@ -291,18 +294,19 @@ BASE_URL=https://ahadutools.pages.dev CHROMIUM_PATH=/usr/bin/chromium pnpm test:
 
 The end-to-end checks cover:
 
-- Home, shelf search/filter, command palette, 404, mobile menu and no-overflow at 390 px; all 44 tool routes render without horizontal overflow.
+- Home, shelf search/filter, command palette, 404, mobile menu and no-overflow at 390 px; all 45 tool routes render without horizontal overflow.
 - Password Generator length, presets, entropy, character-type guarantees, and the empty-selection guard.
 - File & Base64 PNG encode, data-URL toggle, byte-for-byte round-trip decode, and download equality with the original file.
 - Image Converter resize/format conversion plus interactive crop: handle dragging changes the region, 1:1 produces a 400 × 400 PNG verified from the file header, and reset/convert flows keep working.
 - QR Studio preview sizing, PNG/SVG exports, colour templates, dot modules, Wi-Fi payload escaping, vCard output, centre logo export, and automatic H error correction.
 - Color Wheel harmony counts across modes, wheel click picking, clicking a companion swatch to rotate the base, CSS custom-property export, and mobile width.
+- Color Camera photo sampling, patch-size switching, copy-ready formats, saved swatches and CSS export, `?color=` handoff into Color Converter / Color Lab / Color Wheel, plus fake-camera live streaming, flip, freeze/resume, stop/release, and mobile width.
 - Image to ASCII classic + Braille rendering and `.txt` download; Text to ASCII Latin default, Amharic `ሰላም ዓለም` rendering with Noto Sans Ethiopic loaded, pure `#` Classic ASCII mode, and Braille mode.
 - Code to Image syntax preview, line numbers, theme switch, and a 2× PNG export (verified as 1760 px wide via the PNG header).
 - Suggestion box short-idea guard, live POST through the Worker, success state, and reset for another idea.
 - Share Snippet live Worker/KV round-trip and unknown-snippet 404 state.
 - Ebook to PDF: MOBI via WebAssembly, EPUB 2 plain, EPUB with inline images, and a crafted SVG/nested-path EPUB (3 pages, remote image skipped); a non-book file is rejected cleanly.
-- All remaining on-device tools: PDF merge, colour palette CSS, Markdown sanitisation + exports, Base64/URL codec, checksums, Text Tidy, Passphrase Forge, and the rest of the 44-tool shelf.
+- All remaining on-device tools: PDF merge, colour palette CSS, Markdown sanitisation + exports, Base64/URL codec, checksums, Text Tidy, Passphrase Forge, and the rest of the 45-tool shelf.
 - Zero browser console or runtime errors (only the deliberate unknown-snippet 404 response is filtered).
 
 > The e2e run creates a few snippets (7-day expiry) and one suggestion (180-day expiry) in production Workers KV, and saves downloaded artifacts under `test-results/` (git-ignored).
@@ -464,6 +468,7 @@ Errors use `{ "ok": false, "error": "…" }` with `400` (validation), `403` (ori
 - **Image Converter:** crop presets include Free, 1:1, 4:3, 3:2, 16:9, 3:4, 9:16, and Original; cropping happens in source pixels before the optional max-width resize. Handles keep a small minimum crop so the region always stays valid.
 - **QR Studio:** payload up to 1,200 characters; badges support square, rounded, and dot module styles plus 512–2048 px PNG or scalable SVG. Centre logos are capped at 2 MB and automatically switch error correction to H (30% recovery); keep the quiet zone at 2–4 modules and keep strong foreground/background contrast for reliable scanning.
 - **Color Wheel:** hue/saturation wheel rendered locally at the current lightness; harmonies are computed from HSL offsets around the base. Contrast badges use WCAG contrast ratios against light and dark text colours; CSS export lists the base plus companion tokens.
+- **Color Camera:** requires a camera and HTTPS (or localhost) for live video; photo upload and the colour tools work without camera access. Sampling uses a 960 × 720 local Canvas with contain letterboxing, 1 px / 5×5 / 15×15 patches, and up to 12 saved swatches. Torch and front/back flip depend on the device and browser. Uploaded photos are capped at 25 MB, and live frames never leave the tab.
 - **Code to Image:** up to 8,000 characters per snippet; exports are 880 px wide layout at 2× (1760 px PNG). Syntax languages are those bundled with `prism-react-renderer` (JavaScript, TypeScript, JSX, TSX, Python, JSON, HTML, CSS, Bash, SQL, Go, YAML, Markdown, C, C++).
 - **ASCII tools:** Text to ASCII accepts up to 120 characters and wraps lines around 16 characters. Amharic/Ge’ez, Latin, and other scripts render through the bundled fonts; complex scripts outside those fonts fall back to the browser’s system fonts. Image to ASCII accepts images up to 30 MB.
 - **File & Base64:** files up to 25 MB; decoded data is sniffed from magic bytes, but exotic formats may download as `.bin` with `application/octet-stream` unless a `data:` MIME type is supplied.

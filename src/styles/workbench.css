@@ -618,6 +618,10 @@
   min-width: 0;
 }
 
+.color-convert-actions {
+  flex-wrap: wrap;
+}
+
 .color-ramp-preview {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));

@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Persistent tool drafts in IndexedDB for Markdown Studio, Text Tidy, Text to ASCII, Code to Image, Share Snippet, and the suggestion box.
 - Pinned/favorite tools: pin or unpin from shelf cards or tool pages; pinned tools appear in a **Pinned tools** shelf section, sort first in the command palette, and persist in IndexedDB.
 - Camera-based QR scanning in QR Code Reader with live preview, front/back camera flip, local `jsQR` decoding, automatic camera release after decoding, and clear permission/device error handling.
+- Color Camera tool: turn a phone or webcam into a live colour picker with a movable target, tap/drag sampling, freeze-frame precision, front/back camera flip, torch where supported, photo upload and drag/drop fallback, 1 px / 5×5 / 15×15 averaging, copy-ready HEX/RGB/HSL/HSV/CMYK/CSS values, up to 12 IndexedDB-backed saved swatches with CSS export, and one-click handoff to Color Converter, Color Lab, and Color Wheel.
+- Colour-tool handoff: Color Converter, Color Lab, and Color Wheel now accept a `?color=` value, and Color Converter links directly to Color Camera.
 - `CHANGELOG.md`, `CONTRIBUTING.md`, and `AGENTS.md` contributor/agent workflow documentation.
 
 ### Changed

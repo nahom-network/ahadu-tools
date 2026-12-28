@@ -277,6 +277,16 @@ const glyphs: Record<string, ReactNode> = {
       <rect x="26" y="27" width="15" height="15" rx="4" fill="currentColor" stroke="none" />
     </>
   ),
+  'color-camera': (
+    <>
+      <path d="M6 17v-6a5 5 0 0 1 5-5h6M31 6h6a5 5 0 0 1 5 5v6M42 31v6a5 5 0 0 1-5 5h-6M17 42h-6a5 5 0 0 1-5-5v-6" />
+      <rect x="11" y="16" width="26" height="20" rx="5" fill="var(--glyph-accent, var(--lime))" />
+      <path d="M19 16l1.8-4h6.4L29 16" />
+      <circle cx="24" cy="26" r="5.2" fill="var(--paper)" />
+      <circle cx="24" cy="26" r="2.2" fill="currentColor" stroke="none" />
+      <rect x="33" y="33.5" width="9" height="9" rx="3" fill="var(--glyph-accent, var(--lime))" />
+    </>
+  ),
   'json-to-typescript': (
     <>
       <path d="M14 8c-4 0-4 4-4 8s-1 6-4 8c3 2 4 4 4 8s0 8 4 8M34 8c4 0 4 4 4 8s1 6 4 8c-3 2-4 4-4 8s0 8-4 8" />

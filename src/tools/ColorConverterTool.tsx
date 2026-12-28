@@ -1,11 +1,25 @@
-import { useMemo, useState } from 'react';
-import { ArrowLeftRight, Pipette } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowLeftRight, Camera, Pipette } from 'lucide-react';
 import { CopyButton } from '../components/CopyButton';
 import { parseColorInput } from '../lib/calcTools';
 
+function initialColor(value: string | null): string {
+  const parsed = value ? parseColorInput(value) : null;
+  return parsed?.hex ?? '#FF5B2F';
+}
+
 export default function ColorConverterTool() {
-  const [input, setInput] = useState('#FF5B2F');
+  const [searchParams] = useSearchParams();
+  const paramColor = searchParams.get('color');
+  const [input, setInput] = useState(() => initialColor(paramColor));
   const parsed = useMemo(() => parseColorInput(input), [input]);
+
+  useEffect(() => {
+    if (!paramColor) return;
+    const fromCamera = initialColor(paramColor);
+    if (parseColorInput(paramColor)) setInput(fromCamera);
+  }, [paramColor]);
 
   const rows = parsed
     ? [
@@ -48,9 +62,14 @@ export default function ColorConverterTool() {
           </div>
           {!parsed && input.trim() && <p className="field-hint text-danger">Try #FF5B2F, rgb(255, 91, 47), or hsl(14, 100%, 59%).</p>}
         </div>
-        <button type="button" className="btn btn--outline" onClick={() => parsed && setInput(parsed.cssHsl)} disabled={!parsed}>
-          <ArrowLeftRight size={15} aria-hidden="true" /> Hex → HSL
-        </button>
+        <div className="inline-actions color-convert-actions">
+          <button type="button" className="btn btn--outline" onClick={() => parsed && setInput(parsed.cssHsl)} disabled={!parsed}>
+            <ArrowLeftRight size={15} aria-hidden="true" /> Hex → HSL
+          </button>
+          <Link to="/tools/color-camera" className="btn btn--outline">
+            <Camera size={15} aria-hidden="true" /> Pick with camera
+          </Link>
+        </div>
       </div>
 
       {parsed ? (

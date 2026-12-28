@@ -3,29 +3,8 @@ import { AlertCircle, Camera, CameraOff, ExternalLink, LoaderCircle, RefreshCcw,
 import jsQR from 'jsqr';
 import { CopyButton } from '../components/CopyButton';
 import { useToast } from '../context/ToastContext';
-
-type CameraFacing = 'environment' | 'user';
-
-function cameraErrorMessage(caught: unknown): string {
-  if (caught instanceof DOMException) {
-    if (caught.name === 'NotAllowedError' || caught.name === 'SecurityError') {
-      return 'Camera permission was blocked. Allow camera access in your browser, then try again — or upload a QR image instead.';
-    }
-    if (caught.name === 'NotFoundError' || caught.name === 'DevicesNotFoundError') {
-      return 'No camera was found on this device. Upload a QR image instead.';
-    }
-    if (caught.name === 'NotReadableError' || caught.name === 'TrackStartError') {
-      return 'The camera is busy or could not be started. Close other apps using it and try again.';
-    }
-    if (caught.name === 'OverconstrainedError' || caught.name === 'ConstraintNotSatisfiedError') {
-      return 'This camera could not provide a usable video stream. Try another camera or upload an image.';
-    }
-    if (caught.name === 'AbortError') {
-      return 'Camera access was interrupted. Try again.';
-    }
-  }
-  return 'Could not start the camera. Check your browser permissions and try again — or upload an image instead.';
-}
+import { cameraErrorMessage, requestCameraStream } from '../lib/camera';
+import type { CameraFacing } from '../lib/camera';
 
 export default function QrReaderTool() {
   const { notify } = useToast();
@@ -137,26 +116,7 @@ export default function QrReaderTool() {
     setCameraStarting(true);
     const requestId = requestIdRef.current;
     try {
-      let stream: MediaStream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: {
-            facingMode: { ideal: mode },
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-          },
-        });
-      } catch (first) {
-        if (
-          first instanceof DOMException &&
-          (first.name === 'OverconstrainedError' || first.name === 'ConstraintNotSatisfiedError')
-        ) {
-          stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
-        } else {
-          throw first;
-        }
-      }
+      const stream = await requestCameraStream(mode);
 
       if (requestId !== requestIdRef.current) {
         for (const track of stream.getTracks()) track.stop();
@@ -174,7 +134,7 @@ export default function QrReaderTool() {
       if (requestId !== requestIdRef.current) return;
       setCameraStarting(false);
       setCameraActive(false);
-      setError(cameraErrorMessage(caught));
+      setError(cameraErrorMessage(caught, 'upload a QR image instead'));
     }
   }
 

@@ -18,7 +18,13 @@ const CHROMIUM = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
 const browser = await chromium.launch({
   executablePath: CHROMIUM,
   headless: true,
-  args: ['--no-sandbox', '--disable-dev-shm-usage'],
+  args: [
+    '--no-sandbox',
+    '--disable-dev-shm-usage',
+    '--disable-gpu',
+    '--use-fake-ui-for-media-stream',
+    '--use-fake-device-for-media-stream',
+  ],
 });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
 const page = await context.newPage();
@@ -49,7 +55,30 @@ async function step(name, fn) {
 }
 
 async function goto(pathname) {
-  await page.goto(`${BASE}${pathname}`, { waitUntil: 'networkidle' });
+  const url = `${BASE}${pathname}`;
+  const load = async () => {
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.app-shell');
+    if (pathname === '/') {
+      await page.waitForSelector('.tool-tile');
+    } else if (pathname.startsWith('/tools/')) {
+      await page.waitForFunction(
+        () => Boolean(document.querySelector('.tool-hero h1') || document.querySelector('.notfound')),
+      );
+      await page.waitForFunction(() => !document.querySelector('.tool-loading'));
+    }
+  };
+  let lastError;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      await load();
+      return;
+    } catch (error) {
+      lastError = error;
+      if (!(error instanceof Error && /ERR_ABORTED|Timeout/.test(error.message))) throw error;
+    }
+  }
+  throw lastError;
 }
 
 async function download(locator, filename) {
@@ -221,6 +250,109 @@ await step('Color Wheel plots compatible colours, responds to wheel picks, and e
   assert.equal(await page.locator('.harmony-swatch').count(), 4);
   await page.getByRole('button', { name: 'Analogous', exact: true }).click();
   assert.equal(await page.locator('.harmony-swatch').count(), 3);
+});
+
+await step('Color Camera samples a photo, copies formats, saves swatches, and hands off a colour', async () => {
+  const twoColorPhoto = Buffer.from(
+    await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 240;
+      canvas.height = 120;
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#FF5B2F';
+      context.fillRect(0, 0, 120, 120);
+      context.fillStyle = '#2B49FF';
+      context.fillRect(120, 0, 120, 120);
+      return canvas.toDataURL('image/png').split(',')[1];
+    }),
+    'base64',
+  );
+
+  await goto('/tools/color-camera');
+  await page.locator('#color-camera-file').setInputFiles({
+    name: 'two-colors.png',
+    mimeType: 'image/png',
+    buffer: twoColorPhoto,
+  });
+  await page.locator('.color-cam-state', { hasText: 'Photo' }).waitFor();
+  const canvas = await page.locator('.color-cam-canvas').boundingBox();
+  assert.ok(canvas, 'colour camera canvas should be laid out');
+
+  await page.mouse.click(canvas.x + canvas.width * 0.25, canvas.y + canvas.height * 0.5);
+  await page.waitForFunction(() => document.querySelector('.color-cam-hex')?.textContent === '#FF5B2F');
+  await page.getByRole('button', { name: '15×15', exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('.color-cam-hex')?.textContent === '#FF5B2F');
+  assert.match(await page.locator('.color-cam-formats').innerText(), /rgb\(255, 91, 47\)/);
+  assert.match(await page.locator('.color-cam-formats').innerText(), /hsl\(13, 100%, 59%\)/);
+
+  await page.getByRole('button', { name: 'Copy HEX', exact: true }).click();
+  await page.getByRole('button', { name: 'HEX copied', exact: true }).waitFor();
+
+  await page.mouse.click(canvas.x + canvas.width * 0.75, canvas.y + canvas.height * 0.5);
+  await page.waitForFunction(() => document.querySelector('.color-cam-hex')?.textContent === '#2B49FF');
+  await page.getByRole('button', { name: 'Copy HEX', exact: true }).waitFor();
+
+  await page.getByRole('button', { name: 'Save swatch', exact: true }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.color-cam-history-swatch').length === 1);
+  await page.mouse.click(canvas.x + canvas.width * 0.25, canvas.y + canvas.height * 0.5);
+  await page.waitForFunction(() => document.querySelector('.color-cam-hex')?.textContent === '#FF5B2F');
+  await page.getByRole('button', { name: 'Save swatch', exact: true }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.color-cam-history-swatch').length === 2);
+  assert.match(await page.locator('.color-cam-history').innerText(), /#FF5B2F/);
+  assert.match(await page.locator('.color-cam-history').innerText(), /#2B49FF/);
+  assert.equal(await page.getByRole('button', { name: 'Copy CSS', exact: true }).count(), 1);
+
+  await page.getByRole('link', { name: 'Open in Color Converter' }).click();
+  await page.waitForURL('**/tools/color-converter?color=*');
+  assert.equal(await page.locator('#color-convert-input').inputValue(), '#FF5B2F');
+  assert.match(await page.locator('.tool-pad').innerText(), /#FF5B2F/);
+
+  await goto('/tools/color-lab?color=%232B49FF');
+  assert.equal(await page.locator('.color-base-pick input[type="text"]').inputValue(), '#2B49FF');
+  await goto('/tools/color-wheel?color=%232B49FF');
+  assert.equal(await page.locator('.wheel-color-pick input[type="text"]').inputValue(), '#2B49FF');
+});
+
+await step('Color Camera streams live video, flips, freezes, resumes, and releases the camera', async () => {
+  await goto('/tools/color-camera');
+  await page.getByRole('button', { name: 'Start camera', exact: true }).click();
+  await page.locator('.color-cam-state', { hasText: 'Live' }).waitFor();
+  await page.waitForFunction(() => /^#[0-9A-F]{6}$/.test(document.querySelector('.color-cam-hex')?.textContent ?? ''));
+  const firstStreamId = await page.evaluate(() => {
+    const video = document.querySelector('.color-cam-video-source');
+    return video instanceof HTMLVideoElement && video.srcObject instanceof MediaStream ? video.srcObject.id : '';
+  });
+  assert.ok(firstStreamId, 'camera stream should be attached');
+
+  await page.getByRole('button', { name: 'Flip', exact: true }).click();
+  await page.waitForFunction(
+    (previous) => {
+      const video = document.querySelector('.color-cam-video-source');
+      const live = document.querySelector('.color-cam-state')?.textContent?.includes('Live');
+      return Boolean(
+        live &&
+          video instanceof HTMLVideoElement &&
+          video.srcObject instanceof MediaStream &&
+          video.srcObject.id !== previous,
+      );
+    },
+    firstStreamId,
+  );
+
+  await page.getByRole('button', { name: 'Freeze', exact: true }).click();
+  await page.locator('.color-cam-state', { hasText: 'Frozen' }).waitFor();
+  await page.getByRole('button', { name: 'Resume live', exact: true }).click();
+  await page.locator('.color-cam-state', { hasText: 'Live' }).waitFor();
+  await page.getByRole('button', { name: 'Stop camera', exact: true }).click();
+  await page.locator('.color-cam-state', { hasText: 'Camera off' }).waitFor();
+  assert.equal(
+    await page.evaluate(() => {
+      const video = document.querySelector('.color-cam-video-source');
+      return video instanceof HTMLVideoElement ? video.srcObject === null : true;
+    }),
+    true,
+    'stopping the camera should detach the stream',
+  );
 });
 
 await step('Markdown Studio renders sanitised Markdown and exports .md and .html', async () => {
@@ -904,6 +1036,9 @@ await step('mobile layout: home, menu, converter and QR do not overflow', async 
   await hasNoOverflow(mobilePage);
   await mobilePage.goto(`${BASE}/tools/color-wheel`, { waitUntil: 'networkidle' });
   await mobilePage.locator('.wheel-overlay').waitFor();
+  await hasNoOverflow(mobilePage);
+  await mobilePage.goto(`${BASE}/tools/color-camera`, { waitUntil: 'networkidle' });
+  await mobilePage.locator('.color-cam-stage').waitFor();
   await hasNoOverflow(mobilePage);
   assert.deepEqual(mobileErrors, []);
   await mobile.close();

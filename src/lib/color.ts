@@ -39,6 +39,39 @@ export function rgbToHex({ r, g, b }: RGB): string {
   return `#${part(r)}${part(g)}${part(b)}`.toUpperCase();
 }
 
+export function averageRgbPatch(
+  pixels: Uint8ClampedArray | Uint8Array,
+  width: number,
+  height: number,
+  x: number,
+  y: number,
+  patchSize: number,
+): RGB | null {
+  if (width <= 0 || height <= 0 || pixels.length < width * height * 4) return null;
+  const size = Math.max(1, Math.round(patchSize));
+  const centerX = Math.min(width - 1, Math.max(0, Math.round(x)));
+  const centerY = Math.min(height - 1, Math.max(0, Math.round(y)));
+  const startX = Math.max(0, centerX - Math.floor(size / 2));
+  const endX = Math.min(width - 1, startX + size - 1);
+  const startY = Math.max(0, centerY - Math.floor(size / 2));
+  const endY = Math.min(height - 1, startY + size - 1);
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  let count = 0;
+  for (let py = startY; py <= endY; py += 1) {
+    for (let px = startX; px <= endX; px += 1) {
+      const offset = (py * width + px) * 4;
+      r += pixels[offset];
+      g += pixels[offset + 1];
+      b += pixels[offset + 2];
+      count += 1;
+    }
+  }
+  if (count === 0) return null;
+  return { r: Math.round(r / count), g: Math.round(g / count), b: Math.round(b / count) };
+}
+
 export function rgbToHsl({ r, g, b }: RGB): HSL {
   const rn = r / 255;
   const gn = g / 255;

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Check, Copy, Shuffle, Sparkles } from 'lucide-react';
 import { CopyButton } from '../components/CopyButton';
 import { useToast } from '../context/ToastContext';
@@ -139,13 +140,23 @@ function randomHex(): string {
 
 export default function ColorWheelTool() {
   const { notify } = useToast();
+  const [searchParams] = useSearchParams();
+  const paramColor = searchParams.get('color');
+  const startingHex = normalizeHex(paramColor ?? '') ?? '#FF5B2F';
   const wheelRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const draggingRef = useRef(false);
-  const [base, setBase] = useState('#FF5B2F');
-  const [baseText, setBaseText] = useState('#FF5B2F');
+  const [base, setBase] = useState(startingHex);
+  const [baseText, setBaseText] = useState(startingHex);
   const [mode, setMode] = useState<HarmonyMode>('triadic');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fromCamera = normalizeHex(paramColor ?? '');
+    if (!fromCamera) return;
+    setBase(fromCamera);
+    setBaseText(fromCamera);
+  }, [paramColor]);
 
   const hsl = useMemo(() => rgbToHsl(hexToRgb(base)), [base]);
   const colors = useMemo(() => harmonyColors(base, mode), [base, mode]);
