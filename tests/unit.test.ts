@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { md5 } from '../src/lib/md5';
 import {
   averageRgbPatch,
+  contrastGrade,
   contrastRatio,
+  deltaE,
   harmonyColors,
   hexToRgb,
   hslToHex,
@@ -93,6 +95,18 @@ describe('color helpers', () => {
     expect(relativeLuminance('#FFFFFF')).toBeCloseTo(1, 5);
     expect(readableTextColor('#13261F')).toBe('#FFFEF8');
     expect(readableTextColor('#D8F06A')).toBe('#13261F');
+    expect(contrastGrade(7.1)).toBe('AAA');
+    expect(contrastGrade(4.6)).toBe('AA');
+    expect(contrastGrade(3.1)).toBe('AA Large');
+    expect(contrastGrade(2.9)).toBe('Low');
+  });
+
+  it('measures perceptual colour difference with CIE76 delta E', () => {
+    expect(deltaE('#FF5B2F', '#FF5B2F')).toBe(0);
+    expect(deltaE('#000000', '#FFFFFF')).toBeCloseTo(100, 1);
+    expect(deltaE('#FF5B2F', '#FF5B30')).toBeLessThan(1);
+    expect(deltaE('#FF5B2F', '#FF5B30')).toBeCloseTo(deltaE('#FF5B30', '#FF5B2F'), 5);
+    expect(deltaE('#FF0000', '#0000FF')).toBeGreaterThan(100);
   });
 
   it('averages sampled pixel patches and clamps at image edges', () => {
@@ -246,6 +260,7 @@ describe('tool registry', () => {
     expect(bySlug.get('color-wheel')?.keywords).toContain('color theory');
     expect(bySlug.get('color-camera')?.category).toBe('Design');
     expect(bySlug.get('color-camera')?.keywords).toContain('camera');
+    expect(bySlug.get('color-camera')?.keywords).toContain('contrast');
     expect(bySlug.get('color-camera')?.badge).toMatch(/On-device/);
     expect(bySlug.get('image-converter')?.keywords).toContain('crop');
     expect(bySlug.get('qr-studio')?.keywords).toContain('wifi');

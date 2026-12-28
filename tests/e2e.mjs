@@ -275,10 +275,15 @@ await step('Color Camera samples a photo, copies formats, saves swatches, and ha
     buffer: twoColorPhoto,
   });
   await page.locator('.color-cam-state', { hasText: 'Photo' }).waitFor();
-  const canvas = await page.locator('.color-cam-canvas').boundingBox();
-  assert.ok(canvas, 'colour camera canvas should be laid out');
+  const clickCanvas = async (xRatio, yRatio) => {
+    const canvasLocator = page.locator('.color-cam-canvas');
+    await canvasLocator.scrollIntoViewIfNeeded();
+    const box = await canvasLocator.boundingBox();
+    assert.ok(box, 'colour camera canvas should be laid out');
+    await page.mouse.click(box.x + box.width * xRatio, box.y + box.height * yRatio);
+  };
 
-  await page.mouse.click(canvas.x + canvas.width * 0.25, canvas.y + canvas.height * 0.5);
+  await clickCanvas(0.25, 0.5);
   await page.waitForFunction(() => document.querySelector('.color-cam-hex')?.textContent === '#FF5B2F');
   await page.getByRole('button', { name: '15×15', exact: true }).click();
   await page.waitForFunction(() => document.querySelector('.color-cam-hex')?.textContent === '#FF5B2F');
@@ -288,19 +293,38 @@ await step('Color Camera samples a photo, copies formats, saves swatches, and ha
   await page.getByRole('button', { name: 'Copy HEX', exact: true }).click();
   await page.getByRole('button', { name: 'HEX copied', exact: true }).waitFor();
 
-  await page.mouse.click(canvas.x + canvas.width * 0.75, canvas.y + canvas.height * 0.5);
+  await clickCanvas(0.75, 0.5);
   await page.waitForFunction(() => document.querySelector('.color-cam-hex')?.textContent === '#2B49FF');
   await page.getByRole('button', { name: 'Copy HEX', exact: true }).waitFor();
 
+  await page.locator('#color-camera-reference').fill('#2B49FF');
+  await page.waitForFunction(() => document.querySelector('.color-cam-contrast-ratio')?.textContent === '1.00:1');
+  assert.match(await page.locator('.color-cam-grade').innerText(), /low/i);
+  assert.match(await page.locator('.color-cam-pairing').innerText(), /low contrast/i);
+  assert.match(await page.locator('.color-cam-difference').innerText(), /0\.0\s+almost identical/i);
+  assert.match(await page.locator('.color-cam-channel-shift').innerText(), /R 0 · G 0 · B 0/);
+
+  await page.getByRole('button', { name: 'Use White (#FFFFFF) as reference' }).click();
+  await page.waitForFunction(() => document.querySelector('#color-camera-reference')?.value === '#FFFFFF');
+  await page.waitForFunction(() => document.querySelector('.color-cam-contrast-ratio')?.textContent === '6.00:1');
+  assert.match(await page.locator('.color-cam-grade').innerText(), /^AA$/i);
+  assert.match(await page.locator('.color-cam-pairing').innerText(), /Use #2B49FF text on #FFFFFF background/);
+  await page.getByRole('button', { name: 'Copy comparison', exact: true }).click();
+  await page.getByRole('button', { name: 'Comparison copied', exact: true }).waitFor();
+
   await page.getByRole('button', { name: 'Save swatch', exact: true }).click();
   await page.waitForFunction(() => document.querySelectorAll('.color-cam-history-swatch').length === 1);
-  await page.mouse.click(canvas.x + canvas.width * 0.25, canvas.y + canvas.height * 0.5);
+  await clickCanvas(0.25, 0.5);
   await page.waitForFunction(() => document.querySelector('.color-cam-hex')?.textContent === '#FF5B2F');
   await page.getByRole('button', { name: 'Save swatch', exact: true }).click();
   await page.waitForFunction(() => document.querySelectorAll('.color-cam-history-swatch').length === 2);
   assert.match(await page.locator('.color-cam-history').innerText(), /#FF5B2F/);
   assert.match(await page.locator('.color-cam-history').innerText(), /#2B49FF/);
   assert.equal(await page.getByRole('button', { name: 'Copy CSS', exact: true }).count(), 1);
+
+  await page.getByRole('button', { name: 'Use saved swatch #FF5B2F as reference' }).click();
+  await page.waitForFunction(() => document.querySelector('#color-camera-reference')?.value === '#FF5B2F');
+  await page.waitForFunction(() => document.querySelector('.color-cam-contrast-ratio')?.textContent === '1.00:1');
 
   await page.getByRole('link', { name: 'Open in Color Converter' }).click();
   await page.waitForURL('**/tools/color-converter?color=*');

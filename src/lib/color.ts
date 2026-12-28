@@ -132,6 +132,46 @@ export function contrastRatio(a: string, b: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+export type ContrastGrade = 'AAA' | 'AA' | 'AA Large' | 'Low';
+
+export function contrastGrade(ratio: number): ContrastGrade {
+  if (ratio >= 7) return 'AAA';
+  if (ratio >= 4.5) return 'AA';
+  if (ratio >= 3) return 'AA Large';
+  return 'Low';
+}
+
+export interface Lab {
+  l: number;
+  a: number;
+  b: number;
+}
+
+export function rgbToLab({ r, g, b }: RGB): Lab {
+  const linear = (value: number) => {
+    const srgb = value / 255;
+    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  };
+  const red = linear(r);
+  const green = linear(g);
+  const blue = linear(b);
+  const x = (0.4124564 * red + 0.3575761 * green + 0.1804375 * blue) / 0.95047;
+  const y = 0.2126729 * red + 0.7151522 * green + 0.072175 * blue;
+  const z = (0.0193339 * red + 0.119192 * green + 0.9503041 * blue) / 1.08883;
+  const pivot = (value: number) => (value > 0.008856 ? Math.cbrt(value) : 7.787 * value + 16 / 116);
+  const fx = pivot(x);
+  const fy = pivot(y);
+  const fz = pivot(z);
+  return { l: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
+}
+
+/** CIE76 perceptual colour difference between two hex colours. 0 = identical. */
+export function deltaE(a: string, b: string): number {
+  const first = rgbToLab(hexToRgb(a));
+  const second = rgbToLab(hexToRgb(b));
+  return Math.hypot(first.l - second.l, first.a - second.a, first.b - second.b);
+}
+
 export function readableTextColor(hex: string): string {
   return relativeLuminance(hex) > 0.42 ? '#13261F' : '#FFFEF8';
 }

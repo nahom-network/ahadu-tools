@@ -20,6 +20,7 @@ import {
   Zap,
   ZapOff,
 } from 'lucide-react';
+import { ColorComparer } from '../components/ColorComparer';
 import { CopyButton } from '../components/CopyButton';
 import { useToast } from '../context/ToastContext';
 import { useDraftState } from '../hooks/useDraftState';
@@ -742,6 +743,8 @@ export default function ColorCameraTool() {
           )}
         </section>
       </div>
+
+      <ColorComparer sampledHex={current?.hex ?? null} savedSwatches={safeHistory} />
 
       <section className="color-cam-history-block" aria-label="Saved swatches">
         <div className="color-cam-history-head">
