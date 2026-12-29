@@ -21,6 +21,16 @@ import {
   doodleFileName,
   parseDoodleLink,
 } from '../src/lib/doodleQr';
+import {
+  DOODLE_MODULE,
+  buildDoodleRows,
+  createDoodleQrMatrix,
+  createSeededRandom,
+  doodleAlignmentCell,
+  doodleFinderCell,
+  doodleSeed,
+  layoutDoodleWords,
+} from '../src/lib/doodleQrClassic';
 import { formatBytes, formatLargeCount, sanitizeFilename } from '../src/lib/format';
 import { CATEGORIES, TOOLS, getTool, searchTools } from '../src/data/tools';
 import { WORDLIST, WORDLIST_SIZE } from '../src/data/wordlist';
@@ -185,18 +195,48 @@ describe('QR helpers', () => {
     expect(vcard).toContain('END:VCARD');
   });
 
+  it('builds a high-error-correction classic doodle matrix and layouts around finder markers', () => {
+    const matrix = createDoodleQrMatrix('https://ahadutools.pages.dev');
+    expect(matrix.version).toBeGreaterThanOrEqual(4);
+    expect(matrix.version).toBeLessThanOrEqual(10);
+    expect(matrix.size).toBe(17 + matrix.version * 4);
+    expect(doodleFinderCell(0, 0, matrix.size)).toBe(true);
+    expect(doodleFinderCell(matrix.size - 1, matrix.size - 1, matrix.size)).toBe(false);
+    expect(doodleAlignmentCell(26, 26, 33)).toBe(true);
+    expect(doodleAlignmentCell(22, 6, 45)).toBe(true);
+
+    const rows = buildDoodleRows(33, 8);
+    expect(rows[0]).toEqual({ y: 0.5, x0: 8.5, x1: 24.5 });
+    expect(rows[rows.length - 1].x0).toBe(8.5);
+
+    const measure = (text: string, h: number) => text.length * h * 0.5 * DOODLE_MODULE;
+    const short = layoutDoodleWords(['Hi'], 33, measure);
+    expect(short?.map((letter) => letter.ch).join('')).toBe('Hi');
+    expect(short?.[0].h).toBeGreaterThan(8);
+    expect(Math.abs((short?.[0].cy ?? 0) - 16.5)).toBeLessThan(0.01);
+    const many = layoutDoodleWords(Array(30).fill('overflow'), 33, measure);
+    expect(many).not.toBeNull();
+    expect(many?.[0].h).toBeLessThan(short?.[0].h ?? 0);
+    expect(() => createDoodleQrMatrix(`https://example.com/${'abcdefghij'.repeat(20)}`)).toThrow(/shorter link/i);
+
+    const seed = doodleSeed({ url: 'https://ahadutools.pages.dev', text: 'Hello', font: 'patrick-hand', noise: 'dots' });
+    const first = createSeededRandom(seed);
+    const second = createSeededRandom(seed);
+    expect([first(), first(), first()]).toEqual([second(), second(), second()]);
+  });
+
   it('parses and validates doodle links and builds tinted SVG art', () => {
     const defaultLink = parseDoodleLink(DOODLE_DEFAULT_URL);
     expect(defaultLink.link).toEqual({
-      content: 'HTTPS://AHADUTOOLS.PAGES.DEV',
+      content: 'https://ahadutools.pages.dev',
       host: 'ahadutools.pages.dev',
     });
     expect(parseDoodleLink('example.com/path?x=1').link).toEqual({
-      content: 'HTTPS://EXAMPLE.COM/path?x=1',
+      content: 'https://example.com/path?x=1',
       host: 'example.com',
     });
     expect(parseDoodleLink('https://www.example.com/').link).toEqual({
-      content: 'HTTPS://WWW.EXAMPLE.COM',
+      content: 'https://www.example.com',
       host: 'example.com',
     });
     expect(parseDoodleLink('').error).toBe('empty');

@@ -120,7 +120,7 @@ const plausibleHost = (hostname: string): boolean => {
 const normalizeLink = (url: URL): string => {
   if (url.username !== '' || url.password !== '') return url.href;
   const tail = url.href.slice(url.origin.length);
-  return `${url.origin.toUpperCase()}${tail === '/' ? '' : tail}`;
+  return `${url.origin}${tail === '/' ? '' : tail}`;
 };
 
 export type DoodleLinkResult = { link: { content: string; host: string }; error?: never } | { link?: never; error: DoodleLinkError };

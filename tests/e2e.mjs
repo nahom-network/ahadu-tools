@@ -453,10 +453,25 @@ await step('QR Studio builds styled Wi-Fi and contact codes with a centre logo',
   assert.match(vcard, /END:VCARD/);
 });
 
-await step('Doodle QR draws hand-drawn words with emoji fill and exports PNG + SVG', async () => {
+await step('Doodle QR keeps the classic select options and emoji engine in the style dropdown', async () => {
   await goto('/tools/doodle-qr');
   await page.locator('#doodle-url').fill('https://ahadu.dev/doodle');
   await page.locator('#doodle-text').fill('Hello from Ahadu');
+  await page.waitForFunction(
+    () => /Scans correctly|Didn’t scan/.test(document.querySelector('.doodle-status')?.textContent ?? ''),
+    null,
+    { timeout: 30000 },
+  );
+  assert.match(await page.locator('.doodle-status').innerText(), /Scans correctly/);
+  assert.equal(await page.locator('#doodle-font').count(), 1);
+  assert.equal(await page.locator('#doodle-noise').count(), 1);
+  const canvasBox = await page.locator('.doodle-preview canvas').boundingBox();
+  const frameBox = await page.locator('.doodle-preview').boundingBox();
+  assert.ok(canvasBox && frameBox && canvasBox.width <= frameBox.width + 1);
+  const classicPng = await download(page.getByRole('button', { name: /Save PNG/ }), 'classic-doodle-qr.png');
+  assert.deepEqual([...classicPng.buffer.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+
+  await page.locator('#doodle-style').selectOption('emoji');
   await page.waitForFunction(
     () => {
       const svg = document.querySelector('.doodle-preview svg');
@@ -470,13 +485,8 @@ await step('Doodle QR draws hand-drawn words with emoji fill and exports PNG + S
     null,
     { timeout: 30000 },
   );
-  const svgBox = await page.locator('.doodle-preview svg').boundingBox();
-  const frameBox = await page.locator('.doodle-preview').boundingBox();
-  assert.ok(svgBox && frameBox && svgBox.width <= frameBox.width + 1);
   assert.ok((await page.locator('.doodle-preview svg path').count()) > 30);
-
   const png = await download(page.getByRole('button', { name: /Save PNG/ }), 'doodle-qr.png');
-  assert.deepEqual([...png.buffer.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
   assert.equal(png.buffer.readUInt32BE(16), 1600);
   assert.equal(png.buffer.readUInt32BE(20), 1600);
   const svg = await download(page.getByRole('button', { name: 'Save SVG', exact: true }), 'doodle-qr.svg');

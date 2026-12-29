@@ -332,6 +332,13 @@
   box-shadow: 5px 5px 0 var(--ink);
 }
 
+.doodle-preview canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+}
+
 .doodle-art {
   display: block;
   width: 100%;
@@ -340,12 +347,16 @@
 }
 
 .doodle-preview-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   height: 100%;
   padding: 24px;
+  background: rgba(255, 254, 248, 0.88);
   color: var(--ink-soft);
   font-size: 13px;
   font-weight: 600;
