@@ -453,49 +453,54 @@ await step('QR Studio builds styled Wi-Fi and contact codes with a centre logo',
   assert.match(vcard, /END:VCARD/);
 });
 
-await step('Doodle QR weaves words into a scannable code and saves PNG', async () => {
+await step('Doodle QR draws hand-drawn words with emoji fill and exports PNG + SVG', async () => {
   await goto('/tools/doodle-qr');
   await page.locator('#doodle-url').fill('https://ahadu.dev/doodle');
   await page.locator('#doodle-text').fill('Hello from Ahadu');
   await page.waitForFunction(
-    () => /Scans correctly|Didn’t scan|Use fewer words|shorter link/.test(document.querySelector('.doodle-status')?.textContent ?? ''),
+    () => {
+      const svg = document.querySelector('.doodle-preview svg');
+      const status = document.querySelector('.doodle-status')?.textContent ?? '';
+      return Boolean(
+        svg &&
+          (svg.getAttribute('aria-label') ?? '').includes('Hello from Ahadu') &&
+          status.includes('Scans correctly'),
+      );
+    },
     null,
     { timeout: 30000 },
   );
-  assert.match(await page.locator('.doodle-status').innerText(), /Scans correctly/);
-  await page.waitForFunction(() => !document.querySelector('.doodle-preview-wrap .qr-downloads button')?.disabled);
-  await page.waitForFunction(() => document.fonts.check('400 32px "Patrick Hand"'), null, { timeout: 10000 });
-  const canvasBox = await page.locator('.doodle-preview canvas').boundingBox();
+  const svgBox = await page.locator('.doodle-preview svg').boundingBox();
   const frameBox = await page.locator('.doodle-preview').boundingBox();
-  assert.ok(canvasBox && frameBox && canvasBox.width <= frameBox.width + 1);
+  assert.ok(svgBox && frameBox && svgBox.width <= frameBox.width + 1);
+  assert.ok((await page.locator('.doodle-preview svg path').count()) > 30);
+
   const png = await download(page.getByRole('button', { name: /Save PNG/ }), 'doodle-qr.png');
   assert.deepEqual([...png.buffer.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
-  assert.ok(png.buffer.readUInt32BE(16) >= 900, 'doodle QR PNG should be high resolution');
+  assert.equal(png.buffer.readUInt32BE(16), 1600);
+  assert.equal(png.buffer.readUInt32BE(20), 1600);
+  const svg = await download(page.getByRole('button', { name: 'Save SVG', exact: true }), 'doodle-qr.svg');
+  const svgText = svg.buffer.toString('utf8');
+  assert.match(svgText, /<svg/);
+  assert.doesNotMatch(svgText.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, ''), /https?:\/\//);
 
-  const before = await page.locator('.doodle-preview canvas').evaluate((canvas) => {
-    const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
-    let hash = 0;
-    for (let i = 0; i < data.length; i += 97 * 4) {
-      hash = (Math.imul(hash, 31) + data[i] + data[i + 1] * 3 + data[i + 2] * 7) >>> 0;
-    }
-    return hash;
-  });
-  await page.locator('#doodle-noise').selectOption('stars');
+  const before = await page.locator('.doodle-preview svg').evaluate((node) => node.outerHTML);
+  await page.getByRole('button', { name: /Draw it again/ }).click();
   await page.waitForFunction(
     (previous) => {
-      const canvas = document.querySelector('.doodle-preview canvas');
+      const svgNode = document.querySelector('.doodle-preview svg');
       const status = document.querySelector('.doodle-status')?.textContent ?? '';
-      if (!canvas || !status.includes('Scans correctly')) return false;
-      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
-      let hash = 0;
-      for (let i = 0; i < data.length; i += 97 * 4) {
-        hash = (Math.imul(hash, 31) + data[i] + data[i + 1] * 3 + data[i + 2] * 7) >>> 0;
-      }
-      return hash !== previous;
+      const meta = document.querySelector('.doodle-meta')?.textContent ?? '';
+      return Boolean(
+        svgNode && meta.includes('seed 1') && svgNode.outerHTML !== previous && status.includes('Scans correctly'),
+      );
     },
     before,
     { timeout: 30000 },
   );
+
+  await page.getByRole('button', { name: 'Clear link' }).click();
+  await page.locator('.doodle-preview-empty', { hasText: 'Paste a link to make a doodle QR' }).waitFor();
 });
 
 await step('Image Converter resizes PNG to 320px JPEG and downloads it', async () => {
