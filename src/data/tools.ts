@@ -172,7 +172,7 @@ export const TOOLS: ToolMeta[] = [
       'Your link is encoded at high error correction (H) with the qrcode library, then your words are fitted into the free space around the corner markers.',
       'Each letter is nudged and rotated to match the QR pattern, while dots, squiggles, stars, hearts, or crosses fill only the modules that need ink.',
       'A built-in jsQR check verifies the tinted design at full size and as a thumbnail before reporting that it scans correctly.',
-      'Click Doodle it to reshuffle the letter wobble and decoration. Everything stays in this tab, drafts save in the browser, and the PNG export never leaves your device.',
+      'Every doodle is deterministic: the same link, words, font, and noise always produce the same code. Short notes are centred in the QR and longer notes shrink automatically to fit. Everything stays in this tab, drafts save in the browser, and the PNG export never leaves your device.',
     ],
   },
   {

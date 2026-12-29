@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, AlertTriangle, CheckCircle2, Image as ImageIcon, LoaderCircle, Sparkles } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, Image as ImageIcon, LoaderCircle } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import { useDraftState } from '../hooks/useDraftState';
 import {
@@ -42,7 +42,6 @@ export default function DoodleQrTool() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runIdRef = useRef(0);
   const [rawOptions, setRawOptions, draftMeta] = useDraftState<DoodleOptions>('doodle-qr', DOODLE_DEFAULTS);
-  const [redrawNonce, setRedrawNonce] = useState(0);
   const [status, setStatus] = useState<StatusState>({
     kind: 'working',
     text: 'Doodling your QR code…',
@@ -77,7 +76,7 @@ export default function DoodleQrTool() {
               ? { kind: 'ok', text: 'Scans correctly' }
               : {
                   kind: 'warn',
-                  text: 'Didn’t scan. Try darker ink, lighter paper, or tap Doodle it.',
+                  text: 'Didn’t scan. Try darker ink, lighter paper, or shorter words.',
                 },
           );
         })
@@ -92,7 +91,7 @@ export default function DoodleQrTool() {
       window.clearTimeout(timer);
       if (runIdRef.current === runId) runIdRef.current += 1;
     };
-  }, [url, text, font, noise, ink, deco, paper, redrawNonce, options]);
+  }, [url, text, font, noise, ink, deco, paper, options]);
 
   function update<K extends keyof DoodleOptions>(key: K, value: DoodleOptions[K]) {
     setRawOptions((previous) => ({ ...sanitizeOptions(previous), [key]: value }));
@@ -261,20 +260,10 @@ export default function DoodleQrTool() {
             </div>
           </div>
 
-          <div className="doodle-actions">
-            <button
-              type="button"
-              className="btn btn--outline"
-              onClick={() => setRedrawNonce((value) => value + 1)}
-              disabled={working}
-            >
-              <Sparkles size={16} aria-hidden="true" /> Doodle it
-            </button>
-            <p className="field-hint">
-              Each doodle reshuffles the letter wobble and decoration until the result sits neatly over the QR
-              modules and still scans.
-            </p>
-          </div>
+          <p className="field-hint doodle-hint">
+            Same link, words, font, and noise always produce the same doodle. Short notes are centred; longer
+            notes automatically shrink to fill the QR.
+          </p>
 
           {draftMeta.hydrated && draftMeta.savedAt && (
             <p className="doodle-draft-note">

@@ -19,8 +19,10 @@ import {
   DOODLE_MODULE,
   buildDoodleRows,
   createDoodleQrMatrix,
+  createSeededRandom,
   doodleAlignmentCell,
   doodleFinderCell,
+  doodleSeed,
   layoutDoodleWords,
 } from '../src/lib/doodleQr';
 import { formatBytes, formatLargeCount, sanitizeFilename } from '../src/lib/format';
@@ -205,15 +207,32 @@ describe('QR helpers', () => {
     expect(doodleAlignmentCell(22, 22, 45)).toBe(true);
 
     const rows = buildDoodleRows(33, 8);
-    expect(rows[0]).toEqual({ y: 0, x0: 8.5, x1: 24.5 });
-    expect(rows[1]).toEqual({ y: 8, x0: 0, x1: 33 });
+    expect(rows[0]).toEqual({ y: 0.5, x0: 8.5, x1: 24.5 });
+    expect(rows[1]).toEqual({ y: 8.5, x0: 0, x1: 33 });
     expect(rows[rows.length - 1].x0).toBe(8.5);
 
-    const letters = layoutDoodleWords(['Hi!', 'Ahadu'], 33, (text, h) => text.length * h * 0.5 * DOODLE_MODULE);
+    const measure = (text: string, h: number) => text.length * h * 0.5 * DOODLE_MODULE;
+    const short = layoutDoodleWords(['Hi'], 33, measure);
+    expect(short?.map((letter) => letter.ch).join('')).toBe('Hi');
+    expect(short?.[0].h).toBeGreaterThan(8);
+    expect(Math.abs((short?.[0].cy ?? 0) - 16.5)).toBeLessThan(0.01);
+    expect(Math.abs(((short?.[0].cx ?? 0) + (short?.[1].cx ?? 0)) / 2 - 16.5)).toBeLessThan(0.01);
+
+    const letters = layoutDoodleWords(['Hi!', 'Ahadu'], 33, measure);
     expect(letters?.map((letter) => letter.ch).join('')).toBe('Hi!Ahadu');
-    expect(letters?.every((letter) => letter.h >= 3 && letter.h <= 8 && letter.cy > 0)).toBe(true);
-    expect(layoutDoodleWords(Array(80).fill('overflow'), 33, (text, h) => text.length * h * DOODLE_MODULE)).toBeNull();
+    expect(letters?.every((letter) => letter.h > 0 && letter.h <= 20.5 && letter.cy > 0)).toBe(true);
+
+    const many = layoutDoodleWords(Array(30).fill('overflow'), 33, measure);
+    expect(many).not.toBeNull();
+    expect(many?.[0].h).toBeLessThan(short?.[0].h ?? 0);
+    expect(layoutDoodleWords(Array(300).fill('overflow'), 33, measure)).toBeNull();
     expect(() => createDoodleQrMatrix(`https://example.com/${'abcdefghij'.repeat(20)}`)).toThrow(/shorter link/i);
+
+    const seed = doodleSeed({ url: 'https://ahadutools.pages.dev', text: 'Hello', font: 'patrick-hand', noise: 'dots' });
+    const first = createSeededRandom(seed);
+    const second = createSeededRandom(seed);
+    expect([first(), first(), first()]).toEqual([second(), second(), second()]);
+    expect(doodleSeed({ url: 'https://ahadutools.pages.dev', text: 'Other', font: 'patrick-hand', noise: 'dots' })).not.toBe(seed);
   });
 
   it('renders square, rounded, and dot modules to standalone SVG', () => {

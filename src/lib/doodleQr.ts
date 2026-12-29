@@ -79,7 +79,26 @@ export type DoodleRenderResult =
       message: string;
     };
 
-const RNG = (min: number, max: number) => min + Math.random() * (max - min);
+export function createSeededRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function doodleSeed(options: Pick<DoodleOptions, 'url' | 'text' | 'font' | 'noise'>): number {
+  const input = [options.url.trim(), options.text, options.font, options.noise].join('|');
+  let hash = 2166136261;
+  for (let index = 0; index < input.length; index += 1) {
+    hash ^= input.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
 
 /** The three corner markers (including their separator rows/columns). */
 export function doodleFinderCell(row: number, col: number, size: number): boolean {
@@ -128,19 +147,78 @@ export function doodleFunctionCell(row: number, col: number, size: number): bool
   return doodleFinderCell(row, col, size) || doodleAlignmentCell(row, col, size);
 }
 
-/** Free horizontal strips around the three corner markers, in modules. */
-export function buildDoodleRows(size: number, h: number): DoodleRow[] {
-  const rows: DoodleRow[] = [];
-  for (let y = 0; y + h <= size + 0.5; y += h) {
-    const top = y < 8;
-    const bottom = y + h > size - 8;
-    rows.push({
-      y,
-      x0: top || bottom ? 8.5 : 0,
-      x1: top ? size - 8.5 : size,
-    });
+interface DoodleRect {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+interface DoodleBlock {
+  y: number;
+  segments: Array<[number, number]>;
+  capacity: number;
+}
+
+function doodleObstacles(size: number): DoodleRect[] {
+  const rects: DoodleRect[] = [
+    { x0: 0, y0: 0, x1: 8.5, y1: 8 },
+    { x0: size - 8.5, y0: 0, x1: size, y1: 8 },
+    { x0: 0, y0: size - 8, x1: 8.5, y1: size },
+  ];
+  for (const [row, col] of alignmentCenters(size)) {
+    rects.push({ x0: col - 2.5, y0: row - 2.5, x1: col + 3.5, y1: row + 3.5 });
   }
-  return rows;
+  return rects;
+}
+
+function subtractSegment(
+  segments: Array<[number, number]>,
+  rect: DoodleRect,
+): Array<[number, number]> {
+  const next: Array<[number, number]> = [];
+  for (const [start, end] of segments) {
+    if (rect.x1 <= start + 0.001 || rect.x0 >= end - 0.001) {
+      next.push([start, end]);
+      continue;
+    }
+    if (rect.x0 > start + 0.001) next.push([start, rect.x0]);
+    if (rect.x1 < end - 0.001) next.push([rect.x1, end]);
+  }
+  return next;
+}
+
+function buildDoodleBlocks(size: number, h: number, rowCount: number): DoodleBlock[] | null {
+  const offset = Math.max(0, (size - rowCount * h) / 2);
+  const obstacles = doodleObstacles(size);
+  const blocks: DoodleBlock[] = [];
+  for (let index = 0; index < rowCount; index += 1) {
+    const y = offset + index * h;
+    let segments: Array<[number, number]> = [[0, size]];
+    for (const rect of obstacles) {
+      if (y < rect.y1 - 0.001 && y + h > rect.y0 + 0.001) {
+        segments = subtractSegment(segments, rect);
+      }
+    }
+    segments = segments
+      .filter(([start, end]) => end - start > 0.5)
+      .sort((a, b) => a[0] - b[0]);
+    if (!segments.length) return null;
+    const capacity = Math.max(...segments.map(([start, end]) => end - start));
+    blocks.push({ y, segments, capacity });
+  }
+  return blocks;
+}
+
+/** Free horizontal bands for a row count, using the widest free segment per band. */
+export function buildDoodleRows(size: number, h: number): DoodleRow[] {
+  const count = Math.max(1, Math.floor((size + 0.5) / h));
+  const blocks = buildDoodleBlocks(size, h, count);
+  if (!blocks) return [];
+  return blocks.map((block) => {
+    const widest = [...block.segments].sort((a, b) => b[1] - b[0] - (a[1] - a[0]))[0];
+    return { y: block.y, x0: widest[0], x1: widest[1] };
+  });
 }
 
 export function createDoodleQrMatrix(url: string): DoodleMatrix {
@@ -161,40 +239,106 @@ export function createDoodleQrMatrix(url: string): DoodleMatrix {
   throw new Error('Use a shorter link.');
 }
 
+const MIN_DOODLE_FONT = 1.5;
+const FONT_STEP = 0.25;
+
+interface DoodleMetric {
+  chars: Array<{ ch: string; cw: number }>;
+  width: number;
+}
+
+interface DoodleLine {
+  block: DoodleBlock;
+  width: number;
+  chars: Array<{ ch: string; cw: number }>;
+}
+
+function packDoodleLines(
+  metrics: DoodleMetric[],
+  blocks: DoodleBlock[],
+  space: number,
+): DoodleLine[] | null {
+  const lines: DoodleLine[] = [];
+  let blockIndex = 0;
+  let current: DoodleLine | null = null;
+
+  for (const metric of metrics) {
+    if (current) {
+      const gap = current.chars.length ? space : 0;
+      if (current.width + gap + metric.width <= current.block.capacity + 0.001) {
+        current.width += gap + metric.width;
+        current.chars.push(...metric.chars);
+        continue;
+      }
+      lines.push(current);
+      current = null;
+      blockIndex += 1;
+    }
+    if (blockIndex >= blocks.length) return null;
+    const block = blocks[blockIndex];
+    if (metric.width > block.capacity + 0.001) return null;
+    current = { block, width: metric.width, chars: [...metric.chars] };
+  }
+  if (current) lines.push(current);
+  if (lines.length !== blocks.length) return null;
+  return lines;
+}
+
 export function layoutDoodleWords(
   words: string[],
   size: number,
   measure: (text: string, h: number) => number,
 ): DoodleLetter[] | null {
-  for (let h = 8; h >= 3; h -= 0.25) {
-    const rows = buildDoodleRows(size, h);
-    const placed: DoodleLetter[] = [];
-    let rowIndex = 0;
-    let cursor = rows[0]?.x0 ?? 0;
-    let ok = true;
-    for (const word of words) {
-      const width = measure(word, h) / DOODLE_MODULE;
-      while (rowIndex < rows.length && cursor + width > rows[rowIndex].x1) {
-        rowIndex += 1;
-        cursor = rows[rowIndex]?.x0 ?? 0;
+  if (!words.length) return [];
+  const maxH = Math.round(size * 0.62 * 4) / 4;
+  for (let h = maxH; h >= MIN_DOODLE_FONT - 1e-6; h -= FONT_STEP) {
+    const metrics: DoodleMetric[] = words.map((word) => {
+      const chars = Array.from(word).map((ch) => ({
+        ch,
+        cw: measure(ch, h) / DOODLE_MODULE,
+      }));
+      return {
+        chars,
+        width: chars.reduce((total, item) => total + item.cw, 0),
+      };
+    });
+    const space = h * 0.35;
+    const maxRows = Math.max(1, Math.floor((size + 0.5) / h));
+    for (let rowCount = 1; rowCount <= maxRows; rowCount += 1) {
+      const blocks = buildDoodleBlocks(size, h, rowCount);
+      if (!blocks) continue;
+      const lines = packDoodleLines(metrics, blocks, space);
+      if (!lines) continue;
+      const centeredSegments = lines.map((line) => {
+        const centeredStart = (size - line.width) / 2;
+        const centeredEnd = centeredStart + line.width;
+        return line.block.segments.find(
+          ([start, end]) => start <= centeredStart + 0.001 && end >= centeredEnd - 0.001,
+        );
+      });
+      if (rowCount === 1 && !centeredSegments[0]) continue;
+      const placed: DoodleLetter[] = [];
+      for (let index = 0; index < lines.length; index += 1) {
+        const line = lines[index];
+        let segment = centeredSegments[index];
+        let x: number;
+        if (segment) {
+          x = (size - line.width) / 2;
+        } else {
+          segment = [...line.block.segments]
+            .filter(([start, end]) => end - start >= line.width - 0.001)
+            .sort((a, b) => b[1] - b[0] - (a[1] - a[0]))[0];
+          if (!segment) continue;
+          x = segment[0] + (segment[1] - segment[0] - line.width) / 2;
+        }
+        const cy = line.block.y + h / 2;
+        for (const char of line.chars) {
+          placed.push({ ch: char.ch, h, cx: x + char.cw / 2, cy });
+          x += char.cw;
+        }
       }
-      if (rowIndex >= rows.length) {
-        ok = false;
-        break;
-      }
-      for (const ch of word) {
-        const charWidth = measure(ch, h) / DOODLE_MODULE;
-        placed.push({
-          ch,
-          h,
-          cx: cursor + charWidth / 2,
-          cy: rows[rowIndex].y + h / 2,
-        });
-        cursor += charWidth;
-      }
-      cursor += h * 0.25;
+      if (placed.length) return placed;
     }
-    if (ok) return placed;
   }
   return null;
 }
@@ -239,6 +383,9 @@ export async function renderDoodleQr(
     };
   }
 
+  const random = createSeededRandom(doodleSeed({ url, text: options.text, font: options.font, noise }));
+  const rnd = (min: number, max: number) => min + random() * (max - min);
+
   const S = DOODLE_MODULE;
   const Q = DOODLE_QUIET;
   const n = matrix.size;
@@ -258,8 +405,12 @@ export async function renderDoodleQr(
     .trim()
     .split(/\s+/)
     .filter(Boolean);
+  let measuredH = -1;
   const letters = layoutDoodleWords(words, n, (text, h) => {
-    x.font = `${h * S}px "${font.family}", cursive`;
+    if (h !== measuredH) {
+      x.font = `${h * S}px "${font.family}", cursive`;
+      measuredH = h;
+    }
     return x.measureText(text).width;
   });
   if (!letters) {
@@ -292,9 +443,9 @@ export async function renderDoodleQr(
 
     let best: { score: number; X: number; Y: number; a: number } | null = null;
     for (let t = 0; t < 250; t += 1) {
-      const X = (letter.cx + Q + RNG(-0.35, 0.35)) * S;
-      const Y = (letter.cy + Q + RNG(-0.5, 0.5)) * S;
-      const angle = RNG(-0.08, 0.08);
+      const X = (letter.cx + Q + rnd(-0.35, 0.35)) * S;
+      const Y = (letter.cy + Q + rnd(-0.5, 0.5)) * S;
+      const angle = rnd(-0.08, 0.08);
       const cos = Math.cos(angle);
       const sin = Math.sin(angle);
       const R = letter.h * 0.6;
@@ -353,7 +504,7 @@ export async function renderDoodleQr(
       const [cx, cy] = center(row, col);
       const pixelIndex = (Math.floor(cy) * canvas.width + Math.floor(cx)) * 4;
       const inked = artData[pixelIndex] < 128;
-      if (isDark(row, col) !== inked) mistakes.push({ r: row, k: col, o: Math.random() });
+      if (isDark(row, col) !== inked) mistakes.push({ r: row, k: col, o: random() });
     }
   }
   mistakes.sort((a, b) => a.o - b.o);
