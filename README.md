@@ -1,17 +1,17 @@
 # Ahadu Tools
 
-**Everyday tools, minus the fuss.** A 45-tool workbench that runs in your browser — anchored by an on-device **Ebook to PDF** converter (MOBI + EPUB), plus a full PDF workbench, developer codecs and formatters, everyday calculators (including the 2025 Ethiopian tax rules), ASCII art (English and Amharic), a live camera colour picker, a password generator, file/Base64 conversion, a Carbon-style code-to-image maker, and a suggestion box for what to build next.
+**Everyday tools, minus the fuss.** A 46-tool workbench that runs in your browser — anchored by an on-device **Ebook to PDF** converter (MOBI + EPUB), plus a full PDF workbench, developer codecs and formatters, everyday calculators (including the 2025 Ethiopian tax rules), ASCII art (English and Amharic), a live camera colour picker, a password generator, file/Base64 conversion, a Carbon-style code-to-image maker, and a suggestion box for what to build next.
 
 - **Live site:** <https://ahadutools.pages.dev>
 - **API Worker:** <https://ahadu-tools-api.nahomdereje321.workers.dev> ([health check](https://ahadu-tools-api.nahomdereje321.workers.dev/api/health))
 - **Frontend hosting:** Cloudflare Pages (`ahadutools`, direct upload from `dist/`)
 - **Backend:** Cloudflare Worker (`ahadu-tools-api`) + Workers KV (`SNIPPETS`)
 
-> Free to use, no account, no cookies, no analytics. **44 of the 45 tools** keep your files, camera frames, and text in the tab. **Share Snippet** is the one shelf tool that uses the cloud, and the **suggestion box** also posts to the same Worker — both are clearly labelled. The whole app is also an **installable offline PWA**: a service worker precaches every tool, and IndexedDB stores drafts, saved swatches, cached snippets, and actions queued while offline until they can sync.
+> Free to use, no account, no cookies, no analytics. **45 of the 46 tools** keep your files, camera frames, and text in the tab. **Share Snippet** is the one shelf tool that uses the cloud, and the **suggestion box** also posts to the same Worker — both are clearly labelled. The whole app is also an **installable offline PWA**: a service worker precaches every tool, and IndexedDB stores drafts, saved swatches, cached snippets, and actions queued while offline until they can sync.
 
 ---
 
-## The toolbox (45 tools)
+## The toolbox (46 tools)
 
 | Tool | Category | Where it runs | What it does |
 | --- | --- | --- | --- |
@@ -21,6 +21,7 @@
 | **Password Generator** | Security | On-device | Cryptographically random passwords with length, character-type, and look-alike controls plus real entropy and a 5-step strength meter. |
 | **File & Base64** | Developer | On-device | Encode any file (≤25 MB) as raw Base64 or a `data:` URL, and decode Base64/data URLs back into downloadable files with type sniffing and previews. |
 | **QR Studio** | Design | On-device | Design QR codes for links, text, Wi-Fi, email, or vCards with colour templates, square/rounded/dot modules, an optional centre logo, error correction, quiet zone, and PNG + SVG export. |
+| **Doodle QR** | Design | On-device | Type a link and a handwritten note, then weave the words into a scannable QR code with six bundled handwriting fonts, dots/squiggles/stars/hearts/crosses noise, custom ink/noise/paper colours, live `jsQR` verification, and PNG export. |
 | **Color Lab** | Design | On-device | Five-colour palette, tint/shade ramp, and copy-ready CSS from one base colour. |
 | **Image to ASCII** | Design | On-device | Turn a photo into text art — classic/detailed ramps, shade blocks, minimal, or high-detail Braille dots. |
 | **Text to ASCII** | Text | On-device | Banner-style text art in solid blocks, Braille, shade characters, or pure 7-bit `#` ASCII. **Amharic / Ge’ez works** through bundled Noto Sans Ethiopic. |
@@ -108,6 +109,7 @@ Automated tests confirm 70+ page PDFs for *Alice in Wonderland* (plain and illus
 - **Password Generator** uses rejection-sampled `crypto.getRandomValues`, guarantees at least one character from every enabled set, shuffles with Fisher–Yates, and reports entropy against the real pool size. It is separate from **Passphrase Forge** (memorable word phrases).
 - **File & Base64** streams file bytes through chunked `btoa`/`atob`, detects types from magic bytes (PNG, JPEG, GIF, WebP, PDF, ZIP, text, etc.), and previews decoded images/text before download.
 - **Image Converter** adds interactive cropping on top of format conversion: drag the crop box or corner handles, pick Free / 1:1 / 4:3 / 3:2 / 16:9 / 3:4 / 9:16 / Original, reset, then crop-and-resize through the Canvas encoder. Both the live preview and exported files honour the crop before optional max-width scaling.
+- **Doodle QR** turns a link and a few words into a hand-drawn QR code. The link is encoded at H error correction, the words are fitted into the free space around the corner markers, and each glyph is nudged and rotated to match nearby modules. Decorative dots, squiggles, stars, hearts, or crosses repair the remaining dark modules, the result is tinted with ink/noise/paper colours, and a local `jsQR` pass checks it at full size and as a thumbnail before PNG export. Six handwriting fonts (Patrick Hand, Gochi Hand, Indie Flower, Caveat Brush, Permanent Marker, Rock Salt) are bundled for offline use, and settings persist in IndexedDB.
 - **QR Studio** moves beyond plain black-and-white codes: pick Link, Text, Wi-Fi, Email, or Contact content (with proper `WIFI:` escaping and vCard output), apply colour templates, choose square, rounded, or dot modules, embed a centre logo (auto-switching to H error correction), and export a matching PNG or standalone SVG from the same matrix.
 - **Color Wheel** is an interactive canvas wheel at the chosen lightness, with click/drag picking, keyboard nudges, and harmony markers plotted around the wheel. Complementary, analogous, triadic, split-complementary, tetradic, and monochromatic modes list clickable swatches with WCAG contrast badges and copy-ready CSS custom properties.
 - **Color Camera** turns a phone or webcam into a live eyedropper. Frames are drawn to a local Canvas and sampled at a movable target with 1 px, 5×5, or 15×15 averaging; users can freeze the frame for a precise pick, flip cameras, use the torch where the device supports it, or drop/upload a photo when no camera is available. Sampled colours convert to HEX, RGB, HSL, HSV, CMYK, and CSS, compare against an editable reference / quick preset / saved swatch with a WCAG contrast grade, suggested text pairing, CIE76 ΔE difference, and RGB channel shift, save to an IndexedDB-backed swatch strip (up to 12 colours with CSS export), and pass via `?color=` straight into Color Converter, Color Lab, or Color Wheel.
@@ -195,7 +197,7 @@ Automated tests confirm 70+ page PDFs for *Alice in Wonderland* (plain and illus
 ├── src/
 │   ├── components/             Header, footer, palette, dropzone, converters, SuggestionBox, PwaManager
 │   ├── context/                Toast + command-palette providers
-│   ├── data/tools.ts           Registry for all 45 tools
+│   ├── data/tools.ts           Registry for all 46 tools
 │   ├── data/wordlist.ts        EFF Short Wordlist 1 (1,296 words)
 │   ├── hooks/                  useDraftState (IndexedDB drafts), useOnlineStatus
 │   ├── lib/
@@ -294,11 +296,12 @@ BASE_URL=https://ahadutools.pages.dev CHROMIUM_PATH=/usr/bin/chromium pnpm test:
 
 The end-to-end checks cover:
 
-- Home, shelf search/filter, command palette, 404, mobile menu and no-overflow at 390 px; all 45 tool routes render without horizontal overflow.
+- Home, shelf search/filter, command palette, 404, mobile menu and no-overflow at 390 px; all 46 tool routes render without horizontal overflow.
 - Password Generator length, presets, entropy, character-type guarantees, and the empty-selection guard.
 - File & Base64 PNG encode, data-URL toggle, byte-for-byte round-trip decode, and download equality with the original file.
 - Image Converter resize/format conversion plus interactive crop: handle dragging changes the region, 1:1 produces a 400 × 400 PNG verified from the file header, and reset/convert flows keep working.
 - QR Studio preview sizing, PNG/SVG exports, colour templates, dot modules, Wi-Fi payload escaping, vCard output, centre logo export, and automatic H error correction.
+- Doodle QR handwriting font loading, local scan verification, noise-style redraws, and high-resolution PNG export.
 - Color Wheel harmony counts across modes, wheel click picking, clicking a companion swatch to rotate the base, CSS custom-property export, and mobile width.
 - Color Camera photo sampling, patch-size switching, copy-ready formats, contrast/WCAG/difference comparer (reference input, presets, saved-swatch reference, copy summary), saved swatches and CSS export, `?color=` handoff into Color Converter / Color Lab / Color Wheel, plus fake-camera live streaming, flip, freeze/resume, stop/release, and mobile width.
 - Image to ASCII classic + Braille rendering and `.txt` download; Text to ASCII Latin default, Amharic `ሰላም ዓለም` rendering with Noto Sans Ethiopic loaded, pure `#` Classic ASCII mode, and Braille mode.
@@ -306,7 +309,7 @@ The end-to-end checks cover:
 - Suggestion box short-idea guard, live POST through the Worker, success state, and reset for another idea.
 - Share Snippet live Worker/KV round-trip and unknown-snippet 404 state.
 - Ebook to PDF: MOBI via WebAssembly, EPUB 2 plain, EPUB with inline images, and a crafted SVG/nested-path EPUB (3 pages, remote image skipped); a non-book file is rejected cleanly.
-- All remaining on-device tools: PDF merge, colour palette CSS, Markdown sanitisation + exports, Base64/URL codec, checksums, Text Tidy, Passphrase Forge, and the rest of the 45-tool shelf.
+- All remaining on-device tools: PDF merge, colour palette CSS, Markdown sanitisation + exports, Base64/URL codec, checksums, Text Tidy, Passphrase Forge, and the rest of the 46-tool shelf.
 - Zero browser console or runtime errors (only the deliberate unknown-snippet 404 response is filtered).
 
 > The e2e run creates a few snippets (7-day expiry) and one suggestion (180-day expiry) in production Workers KV, and saves downloaded artifacts under `test-results/` (git-ignored).
@@ -466,6 +469,7 @@ Errors use `{ "ok": false, "error": "…" }` with `400` (validation), `403` (ori
 - **EPUB extras:** remote images are deliberately not fetched; audio/video are not embedded in the PDF; JavaScript in EPUB XHTML is stripped. SVG images are rasterised to PNG (up to 1400 px on the long edge, capped at 3×).
 - **PDF typography:** the layout engine is built for reflowable books. Complex fixed-layout EPUBs, comics, and heavily styled tables are rendered in a simplified reading layout rather than pixel-perfectly.
 - **Image Converter:** crop presets include Free, 1:1, 4:3, 3:2, 16:9, 3:4, 9:16, and Original; cropping happens in source pixels before the optional max-width resize. Handles keep a small minimum crop so the region always stays valid.
+- **Doodle QR:** links are encoded at version 4–10 with H error correction, so very long URLs are rejected with a shorter-link prompt. Long notes are automatically shrunk (down to 3 modules of letter height) or rejected with a fewer-words prompt. The built-in scan check uses the same Canvas pixels; if a custom colour combination fails to scan, darken the ink, lighten the paper, or click Doodle it to reshuffle the drawing.
 - **QR Studio:** payload up to 1,200 characters; badges support square, rounded, and dot module styles plus 512–2048 px PNG or scalable SVG. Centre logos are capped at 2 MB and automatically switch error correction to H (30% recovery); keep the quiet zone at 2–4 modules and keep strong foreground/background contrast for reliable scanning.
 - **Color Wheel:** hue/saturation wheel rendered locally at the current lightness; harmonies are computed from HSL offsets around the base. Contrast badges use WCAG contrast ratios against light and dark text colours; CSS export lists the base plus companion tokens.
 - **Color Camera:** requires a camera and HTTPS (or localhost) for live video; photo upload and the colour tools work without camera access. Sampling uses a 960 × 720 local Canvas with contain letterboxing, 1 px / 5×5 / 15×15 patches, and up to 12 saved swatches. The comparer uses WCAG 2 contrast thresholds (AAA ≥ 7:1, AA ≥ 4.5:1, AA Large ≥ 3:1) and CIE76 ΔE (0 = identical) for a quick perceptual difference cue; it is guidance, not a colour-managed proof. Torch and front/back flip depend on the device and browser. Uploaded photos are capped at 25 MB, and live frames never leave the tab.

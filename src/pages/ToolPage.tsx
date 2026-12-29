@@ -15,6 +15,7 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
   'password-generator': lazy(() => import('../tools/PasswordGeneratorTool')),
   'file-base64': lazy(() => import('../tools/FileBase64Tool')),
   'qr-studio': lazy(() => import('../tools/QrStudioTool')),
+  'doodle-qr': lazy(() => import('../tools/DoodleQrTool')),
   'color-lab': lazy(() => import('../tools/ColorLabTool')),
   'color-wheel': lazy(() => import('../tools/ColorWheelTool')),
   'image-to-ascii': lazy(() => import('../tools/ImageToAsciiTool')),

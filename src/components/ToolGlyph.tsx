@@ -69,6 +69,18 @@ const glyphs: Record<string, ReactNode> = {
       <rect x="36" y="36" width="6" height="6" rx="1.5" fill="var(--glyph-accent, var(--lime))" />
     </>
   ),
+  'doodle-qr': (
+    <>
+      <rect x="6" y="6" width="13" height="13" rx="3" />
+      <rect x="10" y="10" width="5" height="5" rx="1" fill="currentColor" stroke="none" />
+      <rect x="29" y="6" width="13" height="13" rx="3" />
+      <rect x="33" y="10" width="5" height="5" rx="1" fill="currentColor" stroke="none" />
+      <rect x="6" y="29" width="13" height="13" rx="3" />
+      <rect x="10" y="33" width="5" height="5" rx="1" fill="var(--glyph-accent, var(--lime))" />
+      <path d="M24 22c3-4 7-4 9 0s6 4 9 0M24 30c3-4 7-4 9 0s6 4 9 0M18 42c2-3 5-3 7 0" strokeWidth="2.2" />
+      <path d="m35 27 5-5 3 3-5 5-4 1z" fill="var(--glyph-accent, var(--lime))" strokeWidth="2" />
+    </>
+  ),
   'color-lab': (
     <>
       <circle cx="18" cy="18" r="11" fill="var(--glyph-accent, var(--paper))" />

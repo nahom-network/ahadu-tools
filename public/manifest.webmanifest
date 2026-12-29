@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Ahadu Tools",
   "short_name": "Ahadu",
-  "description": "45 handy, private, browser-first utilities — Ebook to PDF, PDF tools, camera colour picker, QR studio, codecs, calculators, and more. Works fully offline.",
+  "description": "46 handy, private, browser-first utilities — Ebook to PDF, PDF tools, camera colour picker, QR studio, codecs, calculators, and more. Works fully offline.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -69,7 +69,7 @@
     {
       "name": "All tools",
       "short_name": "Tools",
-      "description": "Browse all 45 tools.",
+      "description": "Browse all 46 tools.",
       "url": "/#tools",
       "icons": [
         {

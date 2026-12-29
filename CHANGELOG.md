@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Doodle QR tool: turn a link and handwritten words into a scannable artistic QR code with six bundled handwriting fonts, five decorative noise styles, custom ink/noise/paper colours, automatic local `jsQR` verification, IndexedDB-persisted settings, and high-resolution PNG export. The handwriting fonts are bundled and precached for offline use.
 - Installable PWA with `manifest.webmanifest`, maskable/standard app icons, Apple touch icon, install button, offline fallback page, and standalone display support.
 - Service worker generated at build time with a hashed precache manifest covering the app shell, lazy tool chunks, fonts, WASM, PDF.js assets, samples, and icons, plus offline navigation fallback and stale-while-revalidate runtime caching.
 - IndexedDB-backed offline support (`ahadu-tools` database) with `drafts`, `snippets`, `outbox`, and `meta` stores.
